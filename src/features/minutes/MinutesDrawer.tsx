@@ -85,22 +85,30 @@ function UploadMinutes({
   meId: string
 }) {
   const input = useRef<HTMLInputElement>(null)
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const [text, setText] = useState('')
   const [preparing, setPreparing] = useState(false)
   const upload = useUploadMinutes()
   const toast = useToast()
 
   async function send() {
-    if (!file) return
+    if (!files.length) return
     setPreparing(true)
     try {
       // Η βιβλιοθήκη φορτώνει μόνο όταν χρειαστεί, για να μένει μικρή η αρχική σελίδα.
       const { default: imageCompression } = await import('browser-image-compression')
-      const small = await imageCompression(file, { maxSizeMB: 1, maxWidthOrHeight: 2000, useWebWorker: true })
-      await upload.mutateAsync({ rehearsalId, file: small, memberId: meId, text: text.trim() || undefined })
+      // Μία μία, με τη σειρά επιλογής, ώστε οι σελίδες να μένουν στη σωστή σειρά.
+      for (const [i, file] of files.entries()) {
+        const small = await imageCompression(file, {
+          maxSizeMB: 1,
+          maxWidthOrHeight: 2000,
+          useWebWorker: true,
+        })
+        const note = i === 0 ? text.trim() || undefined : undefined
+        await upload.mutateAsync({ rehearsalId, file: small, memberId: meId, text: note })
+      }
       toast('Τα πρακτικά ανέβηκαν. Ευχαριστούμε!')
-      setFile(null)
+      setFiles([])
       setText('')
     } catch (e) {
       toast(errorMessage(e))
@@ -116,18 +124,24 @@ function UploadMinutes({
         ref={input}
         type="file"
         accept="image/*"
+        multiple
         className="sr-only"
-        aria-label="Φωτογραφία πρακτικών"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        aria-label="Φωτογραφίες πρακτικών"
+        onChange={(e) => setFiles([...(e.target.files ?? [])])}
       />
       <button
         type="button"
         onClick={() => input.current?.click()}
         className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-control bg-white font-bold"
       >
-        <UploadIcon /> {file ? file.name : 'Διάλεξε ή τράβηξε φωτογραφία'}
+        <UploadIcon />{' '}
+        {files.length === 0
+          ? 'Διάλεξε φωτογραφίες (όλες τις σελίδες)'
+          : files.length === 1
+            ? '1 φωτογραφία'
+            : `${files.length} φωτογραφίες`}
       </button>
-      {file && (
+      {files.length > 0 && (
         <>
           <label htmlFor="minutes-text" className="text-[13px] font-semibold text-ink-2">
             Σημείωση (προαιρετικά)

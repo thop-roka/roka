@@ -162,3 +162,26 @@ describe('πρόβες που πέρασαν', () => {
     expect(screen.getByRole('button', { name: 'Προηγούμενη εβδομάδα' })).toBeDisabled()
   })
 })
+
+// Στο jsdom δεν υπάρχει canvas: η «συμπίεση» επιστρέφει το ίδιο αρχείο.
+vi.mock('browser-image-compression', () => ({ default: async (file: File) => file }))
+
+describe('πρακτικά', () => {
+  it('ανεβάζει όλες τις σελίδες μαζί, με τη σειρά, στην τελευταία πρόβα', async () => {
+    // Το Vitest δεν διαβάζει Blob του jsdom: το προσωρινό link της φωτογραφίας είναι σταθερό.
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test')
+    const { user, repository } = setup({ today: new Date(2027, 0, 13, 12) })
+    await user.click(await screen.findByRole('button', { name: 'Τα πρακτικά του Δημήτρη' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })
+    expect(within(drawer).getByText('Ανέβασε πρακτικά για Τρίτη 12 Ιανουαρίου')).toBeInTheDocument()
+
+    const page = (name: string) => new File(['x'], name, { type: 'image/jpeg' })
+    await user.upload(within(drawer).getByLabelText('Φωτογραφίες πρακτικών'), [page('1.jpg'), page('2.jpg')])
+    await user.type(within(drawer).getByLabelText('Σημείωση (προαιρετικά)'), 'Κύκλος')
+    await user.click(within(drawer).getByRole('button', { name: 'Ανέβασμα' }))
+
+    expect(await screen.findByText('Τα πρακτικά ανέβηκαν. Ευχαριστούμε!')).toBeInTheDocument()
+    const uploaded = repository.state.minutes.filter((m) => m.rehearsalId === 'r-2027-01-12')
+    expect(uploaded.map((m) => m.text)).toEqual(['Κύκλος', null])
+  })
+})
