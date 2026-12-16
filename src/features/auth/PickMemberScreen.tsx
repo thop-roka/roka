@@ -4,13 +4,7 @@ import { tagKey } from '../../domain/tags'
 import { Avatar } from '../../ui/components'
 
 /** Δεύτερο βήμα: «Ποιο άτομο είσαι;». Το κινητό το θυμάται μετά. */
-export function PickMemberScreen({
-  onPick,
-  onSignOut,
-}: {
-  onPick: (id: string) => void
-  onSignOut: () => void
-}) {
+export function PickMemberScreen({ onPick }: { onPick: (id: string) => void }) {
   const members = useMembers()
   const [query, setQuery] = useState('')
   const list = useMemo(
@@ -45,13 +39,6 @@ export function PickMemberScreen({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={onSignOut}
-        className="mt-auto self-start text-sm font-semibold text-muted underline"
-      >
-        Έξοδος από την ομάδα
-      </button>
     </main>
   )
 }

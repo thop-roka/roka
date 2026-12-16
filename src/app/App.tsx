@@ -2,11 +2,11 @@
  * Η ρίζα της εφαρμογής: providers, σύνδεση (κωδικός ομάδας → όνομα) και οθόνες.
  * Δέχεται repository και ημερομηνία ως props, ώστε τα tests να τρέχουν χωρίς βάση και χωρίς ρολόι.
  */
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { config } from '../config'
-import { RepositoryProvider, useRepository } from '../data/context'
+import { RepositoryProvider } from '../data/context'
 import { useLiveUpdates, useMembers } from '../data/hooks'
 import type { Repository } from '../data/repository'
 import { GroupCodeScreen } from '../features/auth/GroupCodeScreen'
@@ -67,13 +67,11 @@ function AuthGate({ demoHint }: { demoHint?: string }) {
   const session = useSignedIn()
   if (session.loading) return <Splash />
   if (!session.signedIn) return <GroupCodeScreen onSignedIn={session.refresh} demoHint={demoHint} />
-  return <SignedIn onSignedOut={session.refresh} />
+  return <SignedIn />
 }
 
 /** Μετά τον κωδικό ομάδας: «ποιο άτομο είσαι;» και μετά οι οθόνες. */
-function SignedIn({ onSignedOut }: { onSignedOut: () => void }) {
-  const repo = useRepository()
-  const client = useQueryClient()
+function SignedIn() {
   const [memberId, setMemberId] = useMemberId()
   const members = useMembers()
   useLiveUpdates(!!memberId)
@@ -81,17 +79,7 @@ function SignedIn({ onSignedOut }: { onSignedOut: () => void }) {
   // Το αποθηκευμένο μέλος μπορεί να έχει διαγραφεί ή απενεργοποιηθεί.
   const known = members.data?.some((m) => m.id === memberId && m.active)
   if (!memberId || (members.data && !known)) {
-    return (
-      <PickMemberScreen
-        onPick={setMemberId}
-        onSignOut={async () => {
-          await repo.signOut()
-          setMemberId(null)
-          client.clear()
-          onSignedOut()
-        }}
-      />
-    )
+    return <PickMemberScreen onPick={setMemberId} />
   }
 
   return (
