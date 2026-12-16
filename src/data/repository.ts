@@ -9,6 +9,7 @@ import type {
   IsoDate,
   Lettuce,
   Member,
+  MinutesEntry,
   MinutesPhoto,
   OneDayWeek,
   RehearsalBundle,
@@ -29,8 +30,10 @@ export interface Repository {
   listOneDayWeeks(from: IsoDate, to: IsoDate): Promise<OneDayWeek[]>
   listTags(): Promise<Tag[]>
   listLettuces(): Promise<Lettuce[]>
-  /** Τα πρακτικά της πιο πρόσφατης πρόβας πριν από `before` που έχει πρακτικά. */
-  latestMinutes(before: IsoDate): Promise<{ rehearsalDate: IsoDate; photos: MinutesPhoto[] } | null>
+  /** Όλες οι πρόβες που έχουν πρακτικά, η πιο πρόσφατη πρώτη. */
+  listMinutes(): Promise<MinutesEntry[]>
+  /** Οι σελίδες των πρακτικών μιας πρόβας, με τη σειρά που ανέβηκαν. */
+  minutesPhotos(rehearsalId: string): Promise<MinutesPhoto[]>
   listChanges(from: IsoDate, to: IsoDate): Promise<ChangeLogEntry[]>
 
   // ---- δηλώσεις
@@ -58,6 +61,8 @@ export interface Repository {
 
   // ---- πρακτικά
   uploadMinutes(input: { rehearsalId: string; file: Blob; memberId: string; text?: string }): Promise<void>
+  /** Σβήνει μία σελίδα (τη φωτογραφία και την εγγραφή της). */
+  deleteMinutesPhoto(photoId: string): Promise<void>
 
   /** Ειδοποίηση όταν κάποιος άλλος αλλάξει κάτι (realtime). Επιστρέφει συνάρτηση διακοπής. */
   subscribe(onChange: () => void): () => void

@@ -185,3 +185,71 @@ describe('πρακτικά', () => {
     expect(uploaded.map((m) => m.text)).toEqual(['Κύκλος', null])
   })
 })
+
+describe('παλιά πρακτικά', () => {
+  // Στο demo: πρακτικά την Τρίτη 29/12 (1 σελίδα) και την Πέμπτη 31/12 (2 σελίδες).
+  async function openDrawer(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('button', { name: 'Τα πρακτικά του Δημήτρη' }))
+    return screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })
+  }
+
+  it('ξεκινά από τα πιο πρόσφατα και πηγαίνει σε παλιότερα με τα βελάκια', async () => {
+    const { user } = setup()
+    const drawer = await openDrawer(user)
+    const picker = await within(drawer).findByRole('combobox', { name: 'Πρακτικά πρόβας' })
+    expect(within(picker).getByRole('option', { selected: true })).toHaveTextContent('Πέμπτη 31 Δεκεμβρίου')
+    expect(within(drawer).getByRole('button', { name: 'Νεότερα πρακτικά' })).toBeDisabled()
+
+    await user.click(within(drawer).getByRole('button', { name: 'Παλαιότερα πρακτικά' }))
+    expect(within(picker).getByRole('option', { selected: true })).toHaveTextContent('Τρίτη 29 Δεκεμβρίου')
+    expect(await within(drawer).findByText('Κύκλος γνωριμίας και παιχνίδια ονομάτων.')).toBeInTheDocument()
+    expect(within(drawer).getByRole('button', { name: 'Παλαιότερα πρακτικά' })).toBeDisabled()
+  })
+
+  it('ανοίγει τη σελίδα σε όλη την οθόνη και αλλάζει σελίδα', async () => {
+    const { user } = setup()
+    const drawer = await openDrawer(user)
+    await user.click(
+      await within(drawer).findByRole('button', { name: 'Άνοιγμα σελίδας 1 σε όλη την οθόνη' }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: /Σελίδα 1 από 2/ })
+    expect(within(viewer).getByRole('img', { name: 'Σελίδα 1 των πρακτικών' })).toBeInTheDocument()
+    expect(within(viewer).getByRole('button', { name: 'Προηγούμενη σελίδα' })).toBeDisabled()
+
+    await user.click(within(viewer).getByRole('button', { name: 'Επόμενη σελίδα' }))
+    expect(viewer).toHaveAccessibleName(/Σελίδα 2 από 2/)
+    await user.click(within(viewer).getByRole('button', { name: 'Μεγέθυνση' }))
+    expect(within(viewer).getByRole('button', { name: 'Σμίκρυνση' })).toBeInTheDocument()
+
+    await user.click(within(viewer).getByRole('button', { name: 'Κλείσιμο φωτογραφίας' }))
+    expect(screen.queryByRole('dialog', { name: /Σελίδα 2 από 2/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })).toBeInTheDocument()
+  })
+
+  it('σβήνει σελίδα μόνο αφού ρωτήσει', async () => {
+    const { user, repository } = setup()
+    const drawer = await openDrawer(user)
+    const trash = await within(drawer).findByRole('button', { name: 'Διαγραφή σελίδας 1' })
+
+    await user.click(trash)
+    let ask = await screen.findByRole('alertdialog', { name: 'Διαγραφή σελίδας;' })
+    expect(ask).toHaveTextContent('Είσαι σίγουρο;')
+    await user.click(within(ask).getByRole('button', { name: 'Άκυρο' }))
+    expect(repository.state.minutes.some((m) => m.id === 'p-1')).toBe(true)
+
+    await user.click(trash)
+    ask = await screen.findByRole('alertdialog', { name: 'Διαγραφή σελίδας;' })
+    await user.click(within(ask).getByRole('button', { name: 'Ναι, διαγραφή' }))
+    expect(await screen.findByText('Η σελίδα 1 διαγράφηκε.')).toBeInTheDocument()
+    expect(repository.state.minutes.some((m) => m.id === 'p-1')).toBe(false)
+  })
+
+  it('ανοίγει από το Ιστορικό τα πρακτικά της πρόβας', async () => {
+    const { user } = setup()
+    await user.click(await screen.findByRole('link', { name: 'Ιστορικό' }))
+    await user.click(await screen.findByRole('button', { name: /^Πρακτικά .*29\/12/ }))
+    const drawer = await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })
+    const picker = await within(drawer).findByRole('combobox', { name: 'Πρακτικά πρόβας' })
+    expect(within(picker).getByRole('option', { selected: true })).toHaveTextContent('Τρίτη 29 Δεκεμβρίου')
+  })
+})

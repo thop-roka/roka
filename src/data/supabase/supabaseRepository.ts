@@ -4,7 +4,7 @@
  */
 import { createClient, type PostgrestError } from '@supabase/supabase-js'
 import { addDays, parseISO } from 'date-fns'
-import type { MinutesPhoto, RehearsalBundle } from '../../domain/types'
+import type { MinutesEntry, MinutesPhoto, RehearsalBundle } from '../../domain/types'
 import { toIso, weekStartOf } from '../../domain/week'
 import { RepositoryError, type Repository } from '../repository'
 import type { Database } from './database.types'
@@ -125,28 +125,36 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
       }))
     },
 
-    async latestMinutes(before) {
-      const { data: last, error } = await sb
-        .from('rehearsal')
-        .select('id, date, minutes_photo!inner(id)')
-        .lt('date', before)
-        .order('date', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+    async listMinutes() {
+      const { data, error } = await sb.from('minutes_photo').select('rehearsal_id, rehearsal!inner(date)')
       fail(error)
-      if (!last) return null
-      const { data: rows, error: e2 } = await sb
+      const byRehearsal = new Map<string, MinutesEntry>()
+      for (const row of data ?? []) {
+        const entry = byRehearsal.get(row.rehearsal_id)
+        if (entry) entry.pages += 1
+        else
+          byRehearsal.set(row.rehearsal_id, {
+            rehearsalId: row.rehearsal_id,
+            rehearsalDate: row.rehearsal.date,
+            pages: 1,
+          })
+      }
+      return [...byRehearsal.values()].sort((a, b) => b.rehearsalDate.localeCompare(a.rehearsalDate))
+    },
+
+    async minutesPhotos(rehearsalId) {
+      const { data: rows, error } = await sb
         .from('minutes_photo')
         .select('*')
-        .eq('rehearsal_id', last.id)
+        .eq('rehearsal_id', rehearsalId)
         .order('created_at')
-      fail(e2)
+      fail(error)
       const paths = (rows ?? []).map((p) => p.path)
-      const { data: signed, error: e3 } = paths.length
+      const { data: signed, error: e2 } = paths.length
         ? await sb.storage.from(MINUTES_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS)
         : { data: [], error: null }
-      fail(e3)
-      const photos = (rows ?? []).map<MinutesPhoto>((p, i) => ({
+      fail(e2)
+      return (rows ?? []).map<MinutesPhoto>((p, i) => ({
         id: p.id,
         rehearsalId: p.rehearsal_id,
         url: signed?.[i]?.signedUrl ?? '',
@@ -154,7 +162,6 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         uploadedBy: p.uploaded_by,
         createdAt: p.created_at,
       }))
-      return { rehearsalDate: last.date, photos }
     },
 
     async listChanges(from, to) {
@@ -291,6 +298,17 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         .from('minutes_photo')
         .insert({ rehearsal_id: rehearsalId, path, text: text?.trim() || null, uploaded_by: memberId })
       fail(error)
+    },
+
+    async deleteMinutesPhoto(photoId) {
+      const { data, error } = await sb.from('minutes_photo').delete().eq('id', photoId).select('path')
+      fail(error)
+      // Το αρχείο σβήνεται μετά την εγγραφή: αν αποτύχει, μένει απλώς ένα αόρατο αρχείο στο bucket.
+      const paths = (data ?? []).map((p) => p.path)
+      if (paths.length) {
+        const { error: e2 } = await sb.storage.from(MINUTES_BUCKET).remove(paths)
+        fail(e2)
+      }
     },
 
     subscribe(onChange) {

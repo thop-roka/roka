@@ -135,10 +135,16 @@ describe.skipIf(!url || !anonKey)('Supabase repository (τοπική βάση)',
       memberId: member.id,
       text: 'δοκιμή',
     })
-    const latest = await repo.latestMinutes(toIso(addDays(new Date(rehearsal.date), 1)))
-    expect(latest?.rehearsalDate).toBe(rehearsal.date)
-    expect(latest?.photos.at(-1)?.text).toBe('δοκιμή')
-    const response = await fetch(latest!.photos.at(-1)!.url)
-    expect(response.status).toBe(200)
+    const entry = (await repo.listMinutes()).find((e) => e.rehearsalId === rehearsal.id)
+    expect(entry?.rehearsalDate).toBe(rehearsal.date)
+    const photos = await repo.minutesPhotos(rehearsal.id)
+    const photo = photos.at(-1)!
+    expect(photo.text).toBe('δοκιμή')
+    expect((await fetch(photo.url)).status).toBe(200)
+
+    // Διαγραφή: φεύγει η εγγραφή και το αρχείο (το παλιό link δεν δίνει πια την εικόνα).
+    await repo.deleteMinutesPhoto(photo.id)
+    expect((await repo.minutesPhotos(rehearsal.id)).some((p) => p.id === photo.id)).toBe(false)
+    expect((await fetch(photo.url)).status).not.toBe(200)
   })
 })

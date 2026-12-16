@@ -69,6 +69,13 @@ export interface Lettuce {
   doneBy: string[]
 }
 
+/** Μια πρόβα που έχει πρακτικά, και πόσες σελίδες (φωτογραφίες). */
+export interface MinutesEntry {
+  rehearsalId: string
+  rehearsalDate: IsoDate
+  pages: number
+}
+
 export interface MinutesPhoto {
   id: string
   rehearsalId: string

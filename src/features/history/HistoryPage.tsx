@@ -6,11 +6,13 @@ import { addHours, addWeeks, format, startOfHour, subDays, subWeeks } from 'date
 import { el } from 'date-fns/locale'
 import { useEffect, useState } from 'react'
 import { config } from '../../config'
-import { useChanges, useRehearsals } from '../../data/hooks'
+import { useChanges, useMinutesIndex, useRehearsals } from '../../data/hooks'
 import { describeChange, summarizeByHour } from '../../domain/history'
 import { yesMembers } from '../../domain/rules'
 import { DAY_SHORT, dayKeyOf, formatShortDate, toIso } from '../../domain/week'
+import { MinutesIcon } from '../../ui/icons'
 import { useToday } from '../../ui/today'
+import { useOpenMinutes } from '../minutes/openMinutes'
 import { useMemberMap } from '../week/model'
 
 /** Ξαναζωγραφίζει τη σελίδα στην αρχή κάθε ώρας, ώστε να εμφανιστεί η ώρα που μόλις έκλεισε. */
@@ -43,6 +45,10 @@ export function HistoryPage() {
   )
   const past = (rehearsals.data ?? []).filter((b) => b.rehearsal.date < todayIso)
   const members = useMemberMap()
+  const minutes = useMinutesIndex()
+  const openMinutes = useOpenMinutes()
+  const pagesOf = (rehearsalId: string) =>
+    minutes.data?.find((m) => m.rehearsalId === rehearsalId)?.pages ?? 0
   const nameOf = (id: string | null) => (id && members.get(id)?.name) || 'Κάποιο μέλος'
   const dateOf = (id: string | null) =>
     id ? rehearsals.data?.find((b) => b.rehearsal.id === id)?.rehearsal.date : undefined
@@ -92,15 +98,29 @@ export function HistoryPage() {
           {[...past].reverse().map((b) => {
             const { rehearsal } = b
             const facilitators = yesMembers(b, 'facilitator').map((id) => nameOf(id))
+            const pages = pagesOf(rehearsal.id)
             return (
               <li
                 key={rehearsal.id}
                 className="flex flex-col gap-0.5 rounded-2xl border border-line bg-white px-3 py-2.5"
               >
-                <span className="font-extrabold">
-                  {rehearsalLabel(rehearsal.date)}
-                  {rehearsal.cancelled && <span className="font-semibold text-warn"> · ακυρώθηκε</span>}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="flex-1 font-extrabold">
+                    {rehearsalLabel(rehearsal.date)}
+                    {rehearsal.cancelled && <span className="font-semibold text-warn"> · ακυρώθηκε</span>}
+                  </span>
+                  {pages > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => openMinutes(rehearsal.id)}
+                      aria-label={`Πρακτικά ${rehearsalLabel(rehearsal.date)}`}
+                      className="flex min-h-9 items-center gap-1.5 rounded-full border border-control bg-white px-3 text-[13px] font-bold"
+                    >
+                      <MinutesIcon size={16} />
+                      Πρακτικά · {pages}
+                    </button>
+                  )}
+                </div>
                 {!rehearsal.cancelled && (
                   <span className="text-sm text-ink-2">
                     Εμψύχωση: {facilitators.join(', ') || '—'} · Ηθοποιοί: {yesMembers(b, 'actor').length}

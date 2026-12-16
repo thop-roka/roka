@@ -12,6 +12,7 @@ import { genitive } from '../domain/greek'
 import { LefterisBubble } from '../features/lettuces/LefterisBubble'
 import { LettuceSheet, pendingCount } from '../features/lettuces/LettuceSheet'
 import { MinutesDrawer } from '../features/minutes/MinutesDrawer'
+import { OpenMinutesProvider } from '../features/minutes/openMinutes'
 import { RoundIconButton } from '../ui/components'
 import { LettuceArt, RokaLogo } from '../ui/art'
 import { publicUrl } from '../ui/photos'
@@ -34,6 +35,11 @@ export function Layout({
 }) {
   const [lettucesOpen, setLettucesOpen] = useState(false)
   const [minutesOpen, setMinutesOpen] = useState(false)
+  const [minutesFor, setMinutesFor] = useState<string | undefined>()
+  const openMinutes = (rehearsalId?: string) => {
+    setMinutesFor(rehearsalId)
+    setMinutesOpen(true)
+  }
   const members = useMembers()
   const lettuces = useLettuces()
   const me = members.data?.find((m) => m.id === meId)
@@ -45,7 +51,7 @@ export function Layout({
       <header className="flex items-center gap-2.5 pb-4">
         <RoundIconButton
           aria-label={`Τα πρακτικά του ${genitive(config.minutesOwner)}`}
-          onClick={() => setMinutesOpen(true)}
+          onClick={() => openMinutes()}
         >
           <MinutesIcon />
         </RoundIconButton>
@@ -95,7 +101,9 @@ export function Layout({
       </nav>
 
       {/* Το περιεχόμενο κάτω από κεφαλίδα και καρτέλες είναι λίγο μικρότερο. */}
-      <main className="flex-1 [zoom:0.88]">{children}</main>
+      <main className="flex-1 [zoom:0.88]">
+        <OpenMinutesProvider open={openMinutes}>{children}</OpenMinutesProvider>
+      </main>
 
       <footer className="pt-8 text-center">
         <a href={publicUrl('guide/index.html')} className="text-[13px] font-semibold text-muted underline">
@@ -105,7 +113,13 @@ export function Layout({
 
       <LefterisBubble meId={meId} onOpen={() => setLettucesOpen(true)} />
       <LettuceSheet open={lettucesOpen} onOpenChange={setLettucesOpen} meId={meId} />
-      <MinutesDrawer open={minutesOpen} onOpenChange={setMinutesOpen} meId={meId} />
+      <MinutesDrawer
+        open={minutesOpen}
+        onOpenChange={setMinutesOpen}
+        meId={meId}
+        rehearsalId={minutesFor}
+        onSelect={setMinutesFor}
+      />
     </div>
   )
 }

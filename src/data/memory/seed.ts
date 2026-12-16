@@ -133,12 +133,28 @@ export function demoSeed(today: Date): MemoryState {
   s.lettuceDone = NAMES.slice(0, 9).map((name) => ({ lettuceId: 'l-1', memberId: id(name) }))
 
   s.minutes.push({
+    id: 'p-0',
+    rehearsalId: prevTue.id,
+    url: `${import.meta.env.BASE_URL}demo-minutes.svg`,
+    text: 'Κύκλος γνωριμίας και παιχνίδια ονομάτων.',
+    uploadedBy: id('Άρης'),
+    createdAt: `${prevTue.date}T22:30:00Z`,
+  })
+  s.minutes.push({
     id: 'p-1',
     rehearsalId: prevThu.id,
     url: `${import.meta.env.BASE_URL}demo-minutes.svg`,
     text: 'Ζέσταμα με περπάτημα στον χώρο. Άσκηση εμπιστοσύνης σε ζευγάρια. Αυτοσχεδιασμός σε ομάδες των 4.',
     uploadedBy: id('Ερμής'),
     createdAt: `${prevThu.date}T22:30:00Z`,
+  })
+  s.minutes.push({
+    id: 'p-2',
+    rehearsalId: prevThu.id,
+    url: `${import.meta.env.BASE_URL}demo-minutes.svg`,
+    text: null,
+    uploadedBy: id('Ερμής'),
+    createdAt: `${prevThu.date}T22:31:00Z`,
   })
   return s
 }

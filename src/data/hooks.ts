@@ -13,7 +13,8 @@ export const keys = {
   oneDay: (from: IsoDate, to: IsoDate) => ['oneDay', from, to] as const,
   tags: ['tags'] as const,
   lettuces: ['lettuces'] as const,
-  minutes: (before: IsoDate) => ['minutes', before] as const,
+  minutesIndex: ['minutes'] as const,
+  minutesPhotos: (rehearsalId: string) => ['minutes', rehearsalId] as const,
   changes: (from: IsoDate, to: IsoDate) => ['changes', from, to] as const,
 }
 
@@ -44,9 +45,20 @@ export function useLettuces() {
   return useQuery({ queryKey: keys.lettuces, queryFn: () => repo.listLettuces() })
 }
 
-export function useLatestMinutes(before: IsoDate, enabled = true) {
+export function useMinutesIndex(enabled = true) {
   const repo = useRepository()
-  return useQuery({ queryKey: keys.minutes(before), queryFn: () => repo.latestMinutes(before), enabled })
+  return useQuery({ queryKey: keys.minutesIndex, queryFn: () => repo.listMinutes(), enabled })
+}
+
+export function useMinutesPhotos(rehearsalId: string | undefined) {
+  const repo = useRepository()
+  return useQuery({
+    queryKey: keys.minutesPhotos(rehearsalId ?? ''),
+    queryFn: () => repo.minutesPhotos(rehearsalId!),
+    enabled: !!rehearsalId,
+    // Τα links των φωτογραφιών ισχύουν μία ώρα: τα ανανεώνουμε πριν λήξουν.
+    refetchInterval: 45 * 60 * 1000,
+  })
 }
 
 export function useChanges(from: IsoDate, to: IsoDate) {
@@ -139,6 +151,11 @@ export function useUploadMinutes() {
   return useRepoMutation((i: { rehearsalId: string; file: Blob; memberId: string; text?: string }) =>
     repo.uploadMinutes(i),
   )
+}
+
+export function useDeleteMinutesPhoto() {
+  const repo = useRepository()
+  return useRepoMutation((photoId: string) => repo.deleteMinutesPhoto(photoId))
 }
 
 // ---------------------------------------------------------------- realtime

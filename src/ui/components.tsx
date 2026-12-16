@@ -266,3 +266,52 @@ export function RoundIconButton({ className, ...rest }: ButtonHTMLAttributes<HTM
     />
   )
 }
+
+// ---------------------------------------------------------------- ConfirmDialog («είσαι σίγουρο;»)
+
+/** Ερώτηση επιβεβαίωσης πριν από κάτι που δεν αναιρείται. Το «Άκυρο» έχει την εστίαση. */
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  busy,
+  onConfirm,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description: ReactNode
+  confirmLabel: string
+  busy?: boolean
+  onConfirm: () => void
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[rgba(15,23,18,0.55)]" />
+        <Dialog.Content
+          role="alertdialog"
+          className="fixed inset-x-4 top-1/2 z-[60] mx-auto flex max-w-sm -translate-y-1/2 flex-col gap-3 rounded-3xl bg-white p-5 outline-none"
+        >
+          <Dialog.Title className="m-0 text-lg font-extrabold">{title}</Dialog.Title>
+          <Dialog.Description className="m-0 text-[15px] text-ink-2">{description}</Dialog.Description>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <Dialog.Close asChild>
+              <GhostButton autoFocus>Άκυρο</GhostButton>
+            </Dialog.Close>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onConfirm}
+              className="min-h-11 rounded-full bg-danger px-4 text-[15px] font-bold text-white disabled:opacity-45"
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}

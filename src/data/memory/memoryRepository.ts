@@ -106,19 +106,23 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
         }))
     },
 
-    async latestMinutes(before) {
+    async listMinutes() {
       guard()
-      const dates = state.rehearsals
-        .filter((r) => r.date < before && state.minutes.some((m) => m.rehearsalId === r.id))
-        .sort((a, b) => b.date.localeCompare(a.date))
-      const last = dates[0]
-      if (!last) return null
-      return {
-        rehearsalDate: last.date,
-        photos: state.minutes
-          .filter((m) => m.rehearsalId === last.id)
-          .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-      }
+      return state.rehearsals
+        .map((r) => ({
+          rehearsalId: r.id,
+          rehearsalDate: r.date,
+          pages: state.minutes.filter((m) => m.rehearsalId === r.id).length,
+        }))
+        .filter((e) => e.pages > 0)
+        .sort((a, b) => b.rehearsalDate.localeCompare(a.rehearsalDate))
+    },
+
+    async minutesPhotos(rehearsalId) {
+      guard()
+      return state.minutes
+        .filter((m) => m.rehearsalId === rehearsalId)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     },
 
     async listChanges(from, to) {
@@ -309,6 +313,12 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
         uploadedBy: memberId,
         createdAt: now(),
       })
+      notify()
+    },
+
+    async deleteMinutesPhoto(photoId) {
+      guard()
+      state.minutes = state.minutes.filter((m) => m.id !== photoId)
       notify()
     },
 

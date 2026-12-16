@@ -210,8 +210,24 @@ await sleep(500)
 await shot('7-praktika-koumpi', [['button', 'Τα πρακτικά του Δημήτρη', 'right']], [0, 420])
 await click('button', 'Τα πρακτικά του Δημήτρη')
 await sleep(800)
+await waitFor('[role=dialog] button', 'Άνοιγμα σελίδας 1 σε όλη την οθόνη')
+await sleep(600)
+await shot('7-praktika-palia', [
+  ['[role=dialog] button', 'Παλαιότερα πρακτικά', 'badge'],
+  ['[role=dialog] button', 'Άνοιγμα σελίδας 1 σε όλη την οθόνη', 'badge'],
+  ['[role=dialog] button', 'Διαγραφή σελίδας 2', 'badge'],
+])
+await click('[role=dialog] button', 'Άνοιγμα σελίδας 1 σε όλη την οθόνη')
+await sleep(900)
+await shot('7-praktika-provoli', [
+  ['[role=dialog] button', 'Επόμενη σελίδα', 'badge'],
+  ['[role=dialog] button', 'Μεγέθυνση', 'badge'],
+  ['[role=dialog] button', 'Κλείσιμο φωτογραφίας', 'badge'],
+])
+await click('[role=dialog] button', 'Κλείσιμο φωτογραφίας')
+await sleep(500)
 await setFiles('[role=dialog] input[type=file]', [
-  join(process.cwd(), 'public/favicon.svg'),
+  join(process.cwd(), 'public/demo-minutes.svg'),
   join(process.cwd(), 'public/demo-minutes.svg'),
 ])
 await scrollTo('[role=dialog] button', 'Ανέβασμα', 'end')
