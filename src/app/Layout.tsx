@@ -79,7 +79,7 @@ export function Layout({
           aria-label={pending ? `Μαρούλια: ${pending} για συμπλήρωση` : 'Μαρούλια'}
           onClick={() => setLettucesOpen(true)}
         >
-          <LettuceArt size={30} />
+          <LettuceArt size={34} />
           {pending > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warn px-1 text-[11px] font-extrabold text-white">
               {pending}
