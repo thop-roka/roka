@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/*
+ * Τα χρώματα και η γραμματοσειρά της εφαρμογής.
+ * Για αλλαγή εμφάνισης αλλάζεις εδώ: τα components χρησιμοποιούν αυτά τα ονόματα (π.χ. bg-leaf, text-ink).
+ */
+@theme {
+  --font-sans: 'Commissioner', Inter, system-ui, sans-serif;
+
+  --color-ground: #f2f5f3; /* φόντο σελίδας */
+  --color-ink: #17201b; /* κύριο κείμενο */
+  --color-ink-2: #33403a; /* δευτερεύον κείμενο */
+  --color-muted: #4b5a52; /* ετικέτες */
+  --color-line: #dce3de; /* περιγράμματα */
+  --color-line-2: #e7ece9;
+  --color-control: #c9d3cd; /* περίγραμμα κουμπιών */
+  --color-chip: #f1f4f2; /* ουδέτερο όνομα */
+
+  --color-leaf: #2e7d4f; /* κύριο πράσινο (μαρούλι) */
+  --color-leaf-ink: #14532d;
+  --color-leaf-soft: #dcf0e3;
+  --color-leaf-wash: #eaf3ed;
+
+  --color-orange: #ea8a3c; /* «μόνο μία μέρα» */
+  --color-orange-ink: #9a3412;
+  --color-orange-soft: #ffedd5;
+
+  --color-warn: #854d0e; /* «λείπουν» */
+  --color-warn-soft: #fef3c7;
+  --color-warn-dot: #d9a400;
+
+  --color-flag: #3b2f7a; /* σημαιάκια / εμψύχωση */
+  --color-flag-strong: #4f46b8;
+  --color-flag-soft: #eceafb;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}

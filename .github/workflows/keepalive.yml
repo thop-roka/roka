@@ -1,0 +1,17 @@
+# Το δωρεάν Supabase «κοιμάται» μετά από 7 μέρες χωρίς κίνηση (π.χ. στις γιορτές).
+# Δύο φορές την εβδομάδα κάνουμε ένα μικρό αίτημα, για να μένει ξύπνιο.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '0 9 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          curl --fail --silent --show-error -o /dev/null
+          -H "apikey: sb_publishable_VSnv_4DJdJhAbI2tpih8Fg_hx2vDFMD"
+          https://nyskppokfwunhyubdhcr.supabase.co/auth/v1/settings

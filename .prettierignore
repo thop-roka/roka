@@ -1,0 +1,4 @@
+dist
+node_modules
+src/data/supabase/database.types.ts
+supabase/.temp
