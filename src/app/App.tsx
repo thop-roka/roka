@@ -16,7 +16,7 @@ import { HistoryPage } from '../features/history/HistoryPage'
 import { MonthPage } from '../features/month/MonthPage'
 import { isRehearsalDay } from '../features/week/model'
 import { WeekPage } from '../features/week/WeekPage'
-import { RokaLogo } from '../ui/art'
+import { RokaWordmark } from '../ui/art'
 import { ToastProvider } from '../ui/toast'
 import { TodayProvider } from '../ui/today'
 import { Layout } from './Layout'
@@ -97,9 +97,8 @@ function SignedIn() {
 function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
-      <span className="flex flex-col items-center gap-2 text-2xl font-black">
-        <RokaLogo size={72} />
-        {config.appName}
+      <span role="img" aria-label={config.appName}>
+        <RokaWordmark height={72} />
       </span>
     </div>
   )

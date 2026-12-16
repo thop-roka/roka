@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useRepository } from '../../data/context'
 import { PrimaryButton } from '../../ui/components'
-import { config } from '../../config'
-import { RokaLogo } from '../../ui/art'
+import { RokaWordmark } from '../../ui/art'
 import { publicUrl } from '../../ui/photos'
 import { errorMessage } from '../../ui/toast'
 
@@ -30,8 +29,9 @@ export function GroupCodeScreen({ onSignedIn, demoHint }: { onSignedIn: () => vo
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-5">
       <div className="flex flex-col items-center gap-2">
-        <RokaLogo size={88} />
-        <h1 className="m-0 text-3xl font-black tracking-tight">{config.appName}</h1>
+        <h1 className="m-0">
+          <RokaWordmark height={84} />
+        </h1>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label htmlFor="group-code" className="text-[15px] font-semibold">

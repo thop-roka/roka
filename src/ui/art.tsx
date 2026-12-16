@@ -1,30 +1,25 @@
-/** Χρωματιστά σχέδια της εφαρμογής: το φύλλο ρόκας (logo) και το μαρούλι. */
+/** Το logo και τα χρωματιστά σχέδια της εφαρμογής (μαρούλι). */
+import clsx from 'clsx'
 import type { SVGProps } from 'react'
+import logoUrl from '../assets/logo-roka.webp'
 
 type ArtProps = SVGProps<SVGSVGElement> & { size?: number }
 
-/** Φύλλο ρόκας: λοβοί δεξιά-αριστερά και ένας μεγάλος στην κορυφή. */
-export function RokaLogo({ size = 32, ...rest }: ArtProps) {
+/**
+ * Το logo: η λέξη «Ρόκα» από φύλλα ρόκας (ζωγραφιά, διάφανο φόντο), και δίπλα μικρά «της ΘΟΠ».
+ * Το πρωτότυπο είναι στο design/. Η εικόνα της εφαρμογής βγαίνει από εκεί (δες design/README.md και scripts/logo-transparent.py).
+ */
+export function RokaWordmark({ height, className }: { height: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" {...rest}>
-      <g transform="rotate(28 32 32)">
-        <g fill="#3E8E3A">
-          <ellipse cx="32" cy="15" rx="11" ry="12" />
-          <ellipse cx="22" cy="31" rx="8" ry="5.5" transform="rotate(-28 22 31)" />
-          <ellipse cx="42" cy="31" rx="8" ry="5.5" transform="rotate(28 42 31)" />
-          <ellipse cx="25" cy="42" rx="5.5" ry="4" transform="rotate(-28 25 42)" />
-          <ellipse cx="39" cy="42" rx="5.5" ry="4" transform="rotate(28 39 42)" />
-          <ellipse cx="28" cy="50" rx="3.5" ry="2.8" transform="rotate(-28 28 50)" />
-          <ellipse cx="36" cy="50" rx="3.5" ry="2.8" transform="rotate(28 36 50)" />
-          <rect x="29" y="14" width="6" height="40" rx="3" />
-        </g>
-        <g fill="none" stroke="#CFE8C4" strokeWidth="1.8" strokeLinecap="round">
-          <path d="M32 61V12" />
-          <path d="M32 31l-9-3M32 31l9-3M32 42l-6-2M32 42l6-2M32 20l-5-4M32 20l5-4" />
-        </g>
-        <path d="M32 54v8" stroke="#2F6E2C" strokeWidth="3" strokeLinecap="round" />
-      </g>
-    </svg>
+    <span className={clsx('inline-flex items-end gap-1', className)}>
+      <img src={logoUrl} alt="Ρόκα" draggable={false} style={{ height, width: 'auto' }} />
+      <span
+        className="font-extrabold whitespace-nowrap text-leaf-ink"
+        style={{ fontSize: Math.max(11, Math.round(height * 0.3)), paddingBottom: height * 0.12 }}
+      >
+        της ΘΟΠ
+      </span>
+    </span>
   )
 }
 

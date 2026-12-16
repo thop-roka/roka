@@ -1,14 +1,21 @@
 /**
- * Σε κάθε είσοδο στο site, ο Λευτέρης ρωτά: «Συμπλήρωσες τα μαρούλια;»
- * Φαίνεται όταν το μέλος έχει μαρούλια που δεν έχει συμπληρώσει. Κλείνει μέχρι την επόμενη είσοδο.
+ * Σε κάθε είσοδο στο site, ο Λευτέρης (ζωγραφιά) ρωτά: «Συμπλήρωσες τα μαρούλια;»
+ * Το συννεφάκι βγαίνει από το στόμα του. Φαίνεται όταν το μέλος έχει μαρούλια που δεν έχει
+ * συμπληρώσει. Κλείνει μέχρι την επόμενη είσοδο.
  */
 import { useState } from 'react'
 import { config } from '../../config'
 import { useLettuces } from '../../data/hooks'
-import { Avatar } from '../../ui/components'
 import { CloseIcon } from '../../ui/icons'
 import { publicUrl } from '../../ui/photos'
 import { pendingCount } from './LettuceSheet'
+
+/** Μέγεθος του κύκλου με τη ζωγραφιά. Το στόμα είναι περίπου στο (20%, 69%) της εικόνας. */
+const FACE = 116
+const MOUTH_Y = Math.round(FACE * 0.69)
+const TAIL_H = 18
+/** Από την άκρη του συννεφακιού ως το στόμα (κενό 4px + 20% του κύκλου). */
+const TAIL_W = 4 + Math.round(FACE * 0.2)
 
 export function LefterisBubble({ meId, onOpen }: { meId: string; onOpen: () => void }) {
   const [dismissed, setDismissed] = useState(false)
@@ -19,9 +26,9 @@ export function LefterisBubble({ meId, onOpen }: { meId: string; onOpen: () => v
   return (
     <div
       role="status"
-      className="fixed top-[calc(env(safe-area-inset-top)+68px)] right-3 z-30 flex max-w-[300px] items-start gap-2"
+      className="fixed right-2 bottom-[calc(env(safe-area-inset-bottom)+14px)] z-30 flex items-start gap-1"
     >
-      <div className="relative flex flex-1 flex-col gap-2 rounded-2xl rounded-tr-sm border border-line bg-white p-3 shadow-lg">
+      <div className="relative z-10 flex max-w-[210px] flex-col gap-2 rounded-2xl border border-line bg-white p-3 shadow-lg">
         <p className="m-0 text-[15px] font-bold">Συμπλήρωσες τα μαρούλια;</p>
         <p className="m-0 text-[13px] text-ink-2">
           {pending === 1 ? 'Σου λείπει 1.' : `Σου λείπουν ${pending}.`}
@@ -46,8 +53,32 @@ export function LefterisBubble({ meId, onOpen }: { meId: string; onOpen: () => v
             <CloseIcon size={16} />
           </button>
         </div>
+        {/* Η «ουρά» του συννεφακιού, ως το στόμα του Λευτέρη. */}
+        <svg
+          aria-hidden="true"
+          width={TAIL_W}
+          height={TAIL_H}
+          viewBox={`0 0 ${TAIL_W} ${TAIL_H}`}
+          className="absolute"
+          style={{ top: MOUTH_Y - TAIL_H / 2, right: 1 - TAIL_W }}
+        >
+          <path
+            d={`M0 1 L${TAIL_W} ${TAIL_H / 2} L0 ${TAIL_H - 1}`}
+            fill="white"
+            stroke="#dce3de"
+            strokeWidth="1.2"
+          />
+          <path d={`M-1 2 V${TAIL_H - 2}`} stroke="white" strokeWidth="3" />
+        </svg>
       </div>
-      <Avatar src={publicUrl(config.lettuceOwnerPhoto)} name={config.lettuceOwner} size={44} />
+      <img
+        src={publicUrl(config.lettuceOwnerPhoto)}
+        alt={config.lettuceOwner}
+        width={FACE}
+        height={FACE}
+        className="flex-none rounded-full border border-line bg-white shadow-lg"
+        style={{ width: FACE, height: FACE }}
+      />
     </div>
   )
 }

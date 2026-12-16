@@ -45,7 +45,7 @@ export const config = {
   lettuceOwner: 'Λευτέρης',
   minutesOwner: 'Δημήτρης',
   /** Φωτογραφίες στο public/people/. Αν λείπει το αρχείο, φαίνεται το αρχικό του ονόματος. */
-  lettuceOwnerPhoto: 'people/lefteris.jpg',
+  lettuceOwnerPhoto: 'people/lefteris.webp',
   minutesOwnerPhoto: 'people/dimitris.jpg',
 
   /** Πόσες μέρες πίσω δείχνει το Ιστορικό αλλαγών, και πόσες εβδομάδες τις παλιές πρόβες. */

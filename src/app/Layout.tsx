@@ -14,7 +14,7 @@ import { LettuceSheet, pendingCount } from '../features/lettuces/LettuceSheet'
 import { MinutesDrawer } from '../features/minutes/MinutesDrawer'
 import { OpenMinutesProvider } from '../features/minutes/openMinutes'
 import { RoundIconButton } from '../ui/components'
-import { LettuceArt, RokaLogo } from '../ui/art'
+import { LettuceArt, RokaWordmark } from '../ui/art'
 import { publicUrl } from '../ui/photos'
 import { MinutesIcon } from '../ui/icons'
 
@@ -56,9 +56,8 @@ export function Layout({
           <MinutesIcon />
         </RoundIconButton>
         <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-          <h1 className="m-0 flex items-center gap-1.5 text-xl font-black tracking-tight">
-            <RokaLogo size={30} />
-            {config.appName}
+          <h1 className="m-0">
+            <RokaWordmark height={40} />
           </h1>
           <button
             type="button"

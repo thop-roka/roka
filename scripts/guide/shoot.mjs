@@ -115,14 +115,17 @@ await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceSc
 await send('Page.navigate', { url })
 await sleep(2500)
 
-// ---- 1. Είσοδος
+// ---- 1. Είσοδος (κομμένο από το logo ως κάτω από το «Είσοδος», χωρίς τη σημείωση του demo)
+await waitFor('#group-code')
+const logoTop = (await rect('h1')).y - 12
+const enter = await rect('button', 'Είσοδος')
 await shot(
   '1-kodikos',
   [
     ['#group-code', null, 'badge'],
     ['button', 'Είσοδος', 'badge'],
   ],
-  [235, 552],
+  [Math.max(0, Math.round(logoTop)), Math.round(enter.y + enter.h + 14)],
 )
 await js(
   `(() => { const i = document.querySelector('#group-code'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'demo-roka'); i.dispatchEvent(new Event('input', { bubbles: true })) })()`,
@@ -135,14 +138,10 @@ await click('button', 'Ορέστης')
 await sleep(1200)
 
 // ---- 6. Μαρούλια: η ερώτηση του Λευτέρη στην είσοδο (πριν κλείσει)
-await shot(
-  '6-maroulia-erotisi',
-  [
-    ['button', 'Μαρούλια: 2 για συμπλήρωση', 'left'],
-    ['button', 'Δες τα', 'badge'],
-  ],
-  [0, 420],
-)
+await shot('6-maroulia-erotisi', [
+  ['button', 'Μαρούλια: 2 για συμπλήρωση', 'badge'],
+  ['button', 'Δες τα', 'badge'],
+])
 await click('[role=status] button', 'Κλείσιμο')
 
 // ---- 3. Δήλωση σε πρόβα: επόμενη εβδομάδα, Τρίτη
