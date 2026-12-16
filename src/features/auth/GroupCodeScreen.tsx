@@ -3,6 +3,7 @@ import { useRepository } from '../../data/context'
 import { PrimaryButton } from '../../ui/components'
 import { config } from '../../config'
 import { RokaLogo } from '../../ui/art'
+import { publicUrl } from '../../ui/photos'
 import { errorMessage } from '../../ui/toast'
 
 /** Πρώτο βήμα: ο κοινός κωδικός της ομάδας. Μία φορά ανά κινητό. */
@@ -53,6 +54,12 @@ export function GroupCodeScreen({ onSignedIn, demoHint }: { onSignedIn: () => vo
           Είσοδος
         </PrimaryButton>
         {demoHint && <p className="m-0 text-sm text-muted">{demoHint}</p>}
+        <a
+          href={publicUrl('guide/index.html')}
+          className="text-center text-sm font-semibold text-leaf-ink underline"
+        >
+          Πώς δουλεύει; Οδηγός χρήσης
+        </a>
       </form>
     </main>
   )

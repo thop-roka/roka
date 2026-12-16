@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Οδηγός · Ρόκα της ΘΟΠ</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ground: #f3f6f4;
+        --ink: #17201b;
+        --ink-2: #44514a;
+        --muted: #6b7871;
+        --line: #dfe6e2;
+        --leaf: #2e7d4f;
+        --leaf-soft: #e3f1e8;
+        --accent: #e8590c;
+        --orange-soft: #ffedd5;
+        --orange-ink: #9a3412;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: Commissioner, system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      .page {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: max(env(safe-area-inset-top), 20px) 20px 48px;
+      }
+      header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+        padding: 8px 0 20px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+      .open {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        margin-top: 10px;
+        padding: 0 22px;
+        border-radius: 999px;
+        background: var(--leaf);
+        color: #fff;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      nav.toc {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 8px;
+        margin: 8px 0 28px;
+      }
+      nav.toc a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      nav.toc span {
+        font-size: 22px;
+      }
+      section.step {
+        margin: 0 0 36px;
+        padding: 22px 18px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: #fff;
+      }
+      section.step > h2 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        font-weight: 900;
+      }
+      section.step > p.lead {
+        margin: 0 0 18px;
+        color: var(--ink-2);
+      }
+      .shot {
+        display: grid;
+        gap: 16px;
+        align-items: start;
+        margin: 0 0 22px;
+      }
+      @media (min-width: 720px) {
+        .shot {
+          grid-template-columns: 330px 1fr;
+          gap: 28px;
+        }
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        max-width: 330px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 0 6px 24px rgba(23, 32, 27, 0.08);
+      }
+      ol.marks {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: mark;
+      }
+      ol.marks li {
+        position: relative;
+        margin: 0 0 12px;
+        padding-left: 44px;
+        counter-increment: mark;
+      }
+      ol.marks li::before {
+        content: counter(mark);
+        position: absolute;
+        top: -2px;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .tip {
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--leaf-soft);
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+      .tip.orange {
+        background: var(--orange-soft);
+        color: var(--orange-ink);
+      }
+      b.pill {
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--orange-soft);
+        color: var(--orange-ink);
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <img src="../favicon.svg" alt="" width="64" height="64" />
+        <h1>Οδηγός της Ρόκας</h1>
+        <p>Πώς δηλώνεις πρόβες, συμπληρώνεις μαρούλια και ανεβάζεις πρακτικά.</p>
+        <a class="open" href="../">Άνοιξε τη Ρόκα →</a>
+      </header>
+
+      <nav class="toc" aria-label="Περιεχόμενα">
+        <a href="#eisodos"><span>🔑</span> Πρώτη φορά</a>
+        <a href="#provo"><span>🎭</span> Δηλώνω σε πρόβα</a>
+        <a href="#mazika"><span>📅</span> Δηλώνω μαζικά</a>
+        <a href="#maroulia"><span>🥬</span> Συμπληρώνω μαρούλια</a>
+        <a href="#praktika"><span>📝</span> Ανεβάζω πρακτικά</a>
+      </nav>
+
+      <!-- ------------------------------------------------------------ είσοδος -->
+      <section class="step" id="eisodos">
+        <h2>🔑 Πρώτη φορά</h2>
+        <p class="lead">Μόνο την πρώτη φορά. Μετά το κινητό σε θυμάται.</p>
+        <div class="shot">
+          <img
+            src="img/1-kodikos.webp"
+            alt="Η οθόνη εισόδου με το πεδίο «Κωδικός ομάδας» και το κουμπί «Είσοδος»"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Γράφεις τον <b>κωδικό της ομάδας</b> (τον έχεις από την ομάδα).</li>
+            <li>Πατάς <b>Είσοδος</b>.</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/2-onoma.webp"
+            alt="Η λίστα «Ποιο άτομο είσαι;» με τα ονόματα της ομάδας"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Πατάς το <b>όνομά σου</b>. Τέλος!</li>
+          </ol>
+        </div>
+        <p class="tip">
+          Αν το κινητό είναι κοινό ή διάλεξες λάθος όνομα, πατάς το όνομά σου κάτω από τον τίτλο «Ρόκα της
+          ΘΟΠ» και διαλέγεις ξανά.
+        </p>
+      </section>
+
+      <!-- ------------------------------------------------------------ πρόβα -->
+      <section class="step" id="provo">
+        <h2>🎭 Δηλώνω συμμετοχή σε πρόβα</h2>
+        <p class="lead">
+          Στην καρτέλα <b>Εβδομάδα</b>. Οι πρόβες είναι Τρίτη και Πέμπτη, καθαριότητα 19:30, πρόβα 20:00.
+        </p>
+        <div class="shot">
+          <img
+            src="img/3-provo.webp"
+            alt="Η κάρτα της πρόβας με τα κουμπιά Εμψύχωση και Ηθοποιός"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Διαλέγεις <b>Τρίτη ή Πέμπτη</b>. Με τα βελάκια πάνω αλλάζεις εβδομάδα.</li>
+            <li>Το στρογγυλό βελάκι δίπλα στους <b>Ηθοποιούς</b>: «έρχομαι».</li>
+            <li>
+              Ή το βελάκι της <b>Εμψύχωσης</b>, αν θα κάνεις εμψύχωση (το πολύ 2 άτομα). Ένα από τα δύο: ή
+              ηθοποιός ή εμψύχωση.
+            </li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/3-dilothike.webp"
+            alt="Μετά τη δήλωση: το όνομα εμφανίζεται πράσινο και το κουμπί έχει ✓"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Το όνομά σου μπαίνει <b>πράσινο</b>. Αν το πατήσεις, γράφεις σχόλιο (π.χ. «θα αργήσω»).</li>
+            <li>Το κουμπί γίνεται <b>✓</b>. Αν το ξαναπατήσεις, γίνεται «Όχι».</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img src="img/3-sxolio.webp" alt="Το πλαίσιο σχολίου με το κουμπί Αποθήκευση" loading="lazy" />
+          <ol class="marks">
+            <li>Γράφεις το σχόλιο και πατάς <b>Αποθήκευση</b>. Οι άλλοι βλέπουν ⓘ δίπλα στο όνομά σου.</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/4-katharotita.webp"
+            alt="Το πλαίσιο Καθαριότητα με τα κουμπιά Ναι/Όχι και Ίσως"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li><b>Καθαριότητα:</b> το βελάκι = «Ναι, έρχομαι 19:30». Χρειάζονται τουλάχιστον 2.</li>
+            <li>Το μικρό <b>Ίσως</b>, αν δεν είσαι σίγουρος/η.</li>
+          </ol>
+        </div>
+        <p class="tip">
+          Το πρόγραμμα εμψύχωσης γίνεται με <b>10+ ηθοποιούς</b>. Το «Λείπουν 3» δείχνει πόσοι λείπουν ακόμα.
+        </p>
+      </section>
+
+      <!-- ------------------------------------------------------------ μαζικά -->
+      <section class="step" id="mazika">
+        <h2>📅 Δηλώνω σε πολλές πρόβες μαζί</h2>
+        <p class="lead">Στην καρτέλα <b>Μήνας</b> βλέπεις τις επόμενες 4 εβδομάδες.</p>
+        <div class="shot">
+          <img
+            src="img/5-minas.webp"
+            alt="Η καρτέλα Μήνας με τα κουμπιά Όλες, Τρίτες, Πέμπτες"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Πατάς <b>Μήνας</b>.</li>
+            <li>
+              <b>Όλες</b> (ή μόνο <b>Τρίτες</b> / <b>Πέμπτες</b>): σε δηλώνει ηθοποιό σε όλες με ένα πάτημα.
+              Όσες έχεις ήδη δηλώσει (π.χ. εμψύχωση) δεν αλλάζουν.
+            </li>
+            <li>Ή αλλάζεις μία μία: <b>Ηθοποιός</b>, <b>Εμψ.</b> ή 🧹 καθαριότητα.</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/5-mia-mera.webp"
+            alt="Το κουτάκι «Μόνο μία μέρα» δίπλα στην εβδομάδα"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>
+              <b>Μόνο μία μέρα</b> (μόνο στην εξεταστική, ως μέσα Φλεβάρη): αν δήλωσες και τις δύο μέρες αλλά
+              θα έρθεις στη μία.
+            </li>
+          </ol>
+        </div>
+        <p class="tip orange">
+          Τότε το όνομά σου φαίνεται <b class="pill">πορτοκαλί</b>, ώστε η ομάδα να ξέρει ότι θα λείπεις από
+          τη μία.
+        </p>
+      </section>
+
+      <!-- ------------------------------------------------------------ μαρούλια -->
+      <section class="step" id="maroulia">
+        <h2>🥬 Συμπληρώνω τα μαρούλια</h2>
+        <p class="lead">Τα μαρούλια του Λευτέρη: φόρμες και ψηφοφορίες με προθεσμία.</p>
+        <div class="shot">
+          <img
+            src="img/6-maroulia-erotisi.webp"
+            alt="Ο Λευτέρης ρωτά «Συμπλήρωσες τα μαρούλια;»"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Το <b>μαρούλι</b> πάνω δεξιά. Ο αριθμός δείχνει πόσα σου λείπουν.</li>
+            <li>Ή πατάς <b>Δες τα</b> όταν ο Λευτέρης ρωτήσει «Συμπλήρωσες τα μαρούλια;».</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/6-maroulia.webp"
+            alt="Η λίστα με τα μαρούλια, το κουτάκι «Το συμπλήρωσα» και το «Νέο μαρούλι»"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>Πατάς το <b>όνομα</b> του μαρουλιού: ανοίγει η φόρμα. Τη συμπληρώνεις.</li>
+            <li>Γυρνάς και τσεκάρεις <b>Το συμπλήρωσα</b>.</li>
+            <li><b>Νέο μαρούλι</b>: προσθέτεις κι εσύ ένα (όνομα, link, προθεσμία).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------ πρακτικά -->
+      <section class="step" id="praktika">
+        <h2>📝 Ανεβάζω πρακτικά</h2>
+        <p class="lead">Τα πρακτικά του Δημήτρη: φωτογραφίες από το τετράδιο του κύκλου.</p>
+        <div class="shot">
+          <img src="img/7-praktika-koumpi.webp" alt="Το κουμπί των πρακτικών πάνω αριστερά" loading="lazy" />
+          <ol class="marks">
+            <li>Πατάς το <b>χαρτάκι πάνω αριστερά</b>. Εκεί είναι και τα πρακτικά της τελευταίας πρόβας.</li>
+          </ol>
+        </div>
+        <div class="shot">
+          <img
+            src="img/7-praktika.webp"
+            alt="Το ανέβασμα πρακτικών με τα κουμπιά επιλογής φωτογραφιών και Ανέβασμα"
+            loading="lazy"
+          />
+          <ol class="marks">
+            <li>
+              <b>Διάλεξε φωτογραφίες</b>: επιλέγεις <b>όλες τις σελίδες μαζί</b>, με τη σειρά (ή τις τραβάς
+              τώρα).
+            </li>
+            <li>Πατάς <b>Ανέβασμα</b>. Μπαίνουν στην τελευταία πρόβα που έγινε.</li>
+          </ol>
+        </div>
+      </section>
+
+      <footer>
+        <p>Τα ονόματα στις εικόνες είναι παραδείγματα.</p>
+        <a class="open" href="../">Άνοιξε τη Ρόκα →</a>
+      </footer>
+    </div>
+  </body>
+</html>

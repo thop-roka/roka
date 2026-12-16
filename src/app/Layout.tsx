@@ -14,6 +14,7 @@ import { LettuceSheet, pendingCount } from '../features/lettuces/LettuceSheet'
 import { MinutesDrawer } from '../features/minutes/MinutesDrawer'
 import { RoundIconButton } from '../ui/components'
 import { LettuceArt, RokaLogo } from '../ui/art'
+import { publicUrl } from '../ui/photos'
 import { MinutesIcon } from '../ui/icons'
 
 const TABS = [
@@ -39,24 +40,26 @@ export function Layout({
   const pending = pendingCount(lettuces.data, meId)
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),24px)]">
-      <header className="flex items-center gap-2.5 pb-3">
+    // Φαρδιά περιθώρια γύρω γύρω: χώρος για γραφιστικά και πιο «ανάλαφρη» σελίδα.
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),28px)]">
+      <header className="flex items-center gap-2 pb-4">
         <RoundIconButton
           aria-label={`Τα πρακτικά του ${genitive(config.minutesOwner)}`}
           onClick={() => setMinutesOpen(true)}
+          small
         >
-          <MinutesIcon />
+          <MinutesIcon size={19} />
         </RoundIconButton>
         <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-          <h1 className="m-0 flex items-center gap-1.5 text-xl font-black tracking-tight">
-            <RokaLogo size={30} />
+          <h1 className="m-0 flex items-center gap-1 text-[17px] font-black tracking-tight">
+            <RokaLogo size={24} />
             {config.appName}
           </h1>
           <button
             type="button"
             onClick={onSwitchMember}
             aria-label={`Είσαι ${me?.name ?? ''}. Αλλαγή ατόμου`}
-            className="max-w-full truncate text-[13px] font-semibold text-ink-2 underline decoration-dotted"
+            className="max-w-full truncate text-xs font-semibold text-ink-2 underline decoration-dotted"
           >
             {me?.name ?? '…'}
           </button>
@@ -64,8 +67,9 @@ export function Layout({
         <RoundIconButton
           aria-label={pending ? `Μαρούλια: ${pending} για συμπλήρωση` : 'Μαρούλια'}
           onClick={() => setLettucesOpen(true)}
+          small
         >
-          <LettuceArt size={30} />
+          <LettuceArt size={26} />
           {pending > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warn px-1 text-[11px] font-extrabold text-white">
               {pending}
@@ -74,7 +78,10 @@ export function Layout({
         </RoundIconButton>
       </header>
 
-      <nav aria-label="Προβολή" className="mb-3 grid grid-cols-3 gap-1 rounded-full bg-[#e3e9e5] p-1">
+      <nav
+        aria-label="Προβολή"
+        className="mx-auto mb-5 grid w-full max-w-[290px] grid-cols-3 gap-0.5 rounded-full bg-[#e3e9e5] p-[3px]"
+      >
         {TABS.map((t) => (
           <NavLink
             key={t.to}
@@ -82,7 +89,7 @@ export function Layout({
             end
             className={({ isActive }) =>
               clsx(
-                'flex min-h-10 items-center justify-center rounded-full text-[15px] font-bold no-underline',
+                'flex min-h-8 items-center justify-center rounded-full text-[13px] font-bold no-underline',
                 isActive ? 'bg-ink text-white' : 'text-ink',
               )
             }
@@ -93,6 +100,12 @@ export function Layout({
       </nav>
 
       <main className="flex-1">{children}</main>
+
+      <footer className="pt-8 text-center">
+        <a href={publicUrl('guide/index.html')} className="text-[13px] font-semibold text-muted underline">
+          Οδηγός χρήσης
+        </a>
+      </footer>
 
       <LefterisBubble meId={meId} onOpen={() => setLettucesOpen(true)} />
       <LettuceSheet open={lettucesOpen} onOpenChange={setLettucesOpen} meId={meId} />
