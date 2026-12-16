@@ -146,7 +146,7 @@ export function NameGroup({
               <button
                 type="button"
                 onClick={() => save(null)}
-                className="min-h-10 px-3 text-sm font-semibold text-[#9f1239]"
+                className="min-h-10 px-3 text-sm font-semibold text-error"
               >
                 Διαγραφή
               </button>

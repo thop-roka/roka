@@ -55,7 +55,7 @@ export function RailButton({
         onClick={onClick}
         className={clsx(
           'flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] transition hover:brightness-95 disabled:opacity-40',
-          joined ? 'border-leaf bg-leaf text-white' : 'border-[#b9c5be] bg-white text-ink',
+          joined ? 'border-leaf bg-leaf text-white' : 'border-control-2 bg-white text-ink',
         )}
       >
         {joined ? <CheckIcon /> : <ArrowLeftIcon />}
@@ -71,8 +71,8 @@ export function RailButton({
 export type PillVariant = 'normal' | 'orange' | 'me' | 'me-orange'
 
 const pillClass: Record<PillVariant, string> = {
-  normal: 'bg-chip text-[#1f2a24] border-[#e1e7e3] font-medium',
-  orange: 'bg-orange-soft text-orange-ink border-[#fdba74] font-semibold',
+  normal: 'bg-chip text-chip-ink border-chip-line font-medium',
+  orange: 'bg-orange-soft text-orange-ink border-orange-line font-semibold',
   me: 'bg-leaf-soft text-leaf-ink border-leaf font-bold',
   'me-orange': 'bg-orange-soft text-orange-ink border-orange font-bold',
 }
@@ -130,7 +130,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={clsx('grid gap-1 bg-[#e3e9e5] p-1', size === 'lg' ? 'rounded-2xl' : 'rounded-full')}
+      className={clsx('grid gap-1 bg-track p-1', size === 'lg' ? 'rounded-2xl' : 'rounded-full')}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => (

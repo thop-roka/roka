@@ -11,6 +11,7 @@ import type {
   Rehearsal,
   Tag,
 } from '../../domain/types'
+import { INITIAL_THEME, type Theme } from '../../domain/theme'
 import { rehearsalDates, shiftWeek } from '../../domain/week'
 
 export interface MemoryState {
@@ -25,6 +26,7 @@ export interface MemoryState {
   lettuceDone: { lettuceId: string; memberId: string }[]
   minutes: MinutesPhoto[]
   changes: ChangeLogEntry[]
+  theme: Theme
 }
 
 export function emptyState(): MemoryState {
@@ -40,6 +42,7 @@ export function emptyState(): MemoryState {
     lettuceDone: [],
     minutes: [],
     changes: [],
+    theme: INITIAL_THEME,
   }
 }
 

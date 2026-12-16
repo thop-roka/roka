@@ -322,6 +322,17 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
       notify()
     },
 
+    async getTheme() {
+      guard()
+      return state.theme
+    },
+
+    async saveTheme({ theme }) {
+      guard()
+      state.theme = theme
+      notify()
+    },
+
     subscribe(onChange) {
       listeners.add(onChange)
       return () => listeners.delete(onChange)

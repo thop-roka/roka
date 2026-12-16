@@ -80,12 +80,7 @@ export function RehearsalCard({
       aria-label={`Πρόβα ${title}`}
       className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-4 shadow-sm"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-lg font-extrabold">{title}</h2>
-        <span className="text-sm font-semibold text-muted">
-          καθαριότητα {rehearsal.cleaningAt} · πρόβα {rehearsal.startsAt}
-        </span>
-      </header>
+      <h2 className="m-0 text-lg font-extrabold">{title}</h2>
 
       <Flags rehearsalId={rehearsal.id} tags={bundle.tags} canEdit={myRole === 'facilitator'} meId={meId} />
 

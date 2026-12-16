@@ -7,12 +7,15 @@ import clsx from 'clsx'
 import { useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { config } from '../config'
-import { useLettuces, useMembers } from '../data/hooks'
+import { useLettuces, useMembers, useTheme } from '../data/hooks'
+import { INITIAL_THEME, type Theme } from '../domain/theme'
 import { genitive } from '../domain/greek'
 import { LefterisBubble } from '../features/lettuces/LefterisBubble'
 import { LettuceSheet, pendingCount } from '../features/lettuces/LettuceSheet'
 import { MinutesDrawer } from '../features/minutes/MinutesDrawer'
 import { OpenMinutesProvider } from '../features/minutes/openMinutes'
+import { ThemeEditor } from '../features/theme/ThemeEditor'
+import { useApplyTheme } from '../features/theme/useApplyTheme'
 import { RoundIconButton } from '../ui/components'
 import { LettuceArt, RokaWordmark } from '../ui/art'
 import { publicUrl } from '../ui/photos'
@@ -36,6 +39,10 @@ export function Layout({
   const [lettucesOpen, setLettucesOpen] = useState(false)
   const [minutesOpen, setMinutesOpen] = useState(false)
   const [minutesFor, setMinutesFor] = useState<string | undefined>()
+  // Όσο είναι ανοιχτή η «Εμφάνιση», η σελίδα δείχνει το πρόχειρο θέμα.
+  const [themeDraft, setThemeDraft] = useState<Theme | null>(null)
+  const savedTheme = useTheme().data
+  useApplyTheme(themeDraft)
   const openMinutes = (rehearsalId?: string) => {
     setMinutesFor(rehearsalId)
     setMinutesOpen(true)
@@ -83,7 +90,7 @@ export function Layout({
 
       <nav
         aria-label="Προβολή"
-        className="mx-auto mb-5 grid w-full max-w-[270px] grid-cols-3 gap-0.5 rounded-full bg-[#e3e9e5] p-[3px]"
+        className="mx-auto mb-5 grid w-full max-w-[270px] grid-cols-3 gap-0.5 rounded-full bg-track p-[3px]"
       >
         {TABS.map((t) => (
           <NavLink
@@ -107,13 +114,32 @@ export function Layout({
         <OpenMinutesProvider open={openMinutes}>{children}</OpenMinutesProvider>
       </main>
 
-      <footer className="pt-8 text-center">
+      <footer className="flex justify-center gap-4 pt-8">
         <a href={publicUrl('guide/index.html')} className="text-[13px] font-semibold text-muted underline">
           Οδηγός χρήσης
         </a>
+        {me?.isCoordinator && (
+          <button
+            type="button"
+            onClick={() => setThemeDraft(savedTheme ?? INITIAL_THEME)}
+            className="text-[13px] font-semibold text-muted underline"
+          >
+            🎨 Εμφάνιση
+          </button>
+        )}
       </footer>
+      {/* Χώρος ώστε το πάνελ «Εμφάνιση» να μην κρύβει το τέλος της σελίδας. */}
+      {themeDraft && <div className="h-[58dvh]" aria-hidden="true" />}
 
       <LefterisBubble meId={meId} onOpen={() => setLettucesOpen(true)} />
+      {themeDraft && (
+        <ThemeEditor
+          draft={themeDraft}
+          onChange={setThemeDraft}
+          onClose={() => setThemeDraft(null)}
+          meId={meId}
+        />
+      )}
       <LettuceSheet open={lettucesOpen} onOpenChange={setLettucesOpen} meId={meId} />
       <MinutesDrawer
         open={minutesOpen}

@@ -16,6 +16,7 @@ import type {
   Role,
   Tag,
 } from '../domain/types'
+import type { Theme } from '../domain/theme'
 
 export interface Repository {
   // ---- σύνδεση με τον κοινό κωδικό ομάδας
@@ -63,6 +64,10 @@ export interface Repository {
   uploadMinutes(input: { rehearsalId: string; file: Blob; memberId: string; text?: string }): Promise<void>
   /** Σβήνει μία σελίδα (τη φωτογραφία και την εγγραφή της). */
   deleteMinutesPhoto(photoId: string): Promise<void>
+
+  // ---- εμφάνιση (χρώματα κ.λπ.), κοινή για όλη την ομάδα
+  getTheme(): Promise<Theme>
+  saveTheme(input: { theme: Theme; memberId: string }): Promise<void>
 
   /** Ειδοποίηση όταν κάποιος άλλος αλλάξει κάτι (realtime). Επιστρέφει συνάρτηση διακοπής. */
   subscribe(onChange: () => void): () => void

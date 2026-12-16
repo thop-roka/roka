@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "change_log": {
+            "app_settings": {
+                  Row: {
+                    "id": number,"theme": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"theme"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "id"?: number,"theme"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "member"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"change_log": {
                   Row: {
                     "at": string,"comment": string | null,"entity": string,"id": number,"member_id": string | null,"new_value": string | null,"old_value": string | null,"rehearsal_id": string | null
                   }

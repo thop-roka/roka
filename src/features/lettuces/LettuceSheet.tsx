@@ -99,7 +99,7 @@ function LettuceRow({
     <li
       className={clsx(
         'flex flex-col gap-2 rounded-2xl border p-3',
-        done ? 'border-[#cfe3d6] bg-leaf-wash' : 'border-line bg-white',
+        done ? 'border-leaf-line bg-leaf-wash' : 'border-line bg-white',
       )}
     >
       <a

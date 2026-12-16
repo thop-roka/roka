@@ -46,7 +46,7 @@ export function GroupCodeScreen({ onSignedIn, demoHint }: { onSignedIn: () => vo
           className="min-h-12 rounded-xl border border-control bg-white px-3 text-base"
         />
         {error && (
-          <p role="alert" className="m-0 text-sm font-semibold text-[#9f1239]">
+          <p role="alert" className="m-0 text-sm font-semibold text-error">
             {error}
           </p>
         )}

@@ -4,6 +4,7 @@
  */
 import { createClient, type PostgrestError } from '@supabase/supabase-js'
 import { addDays, parseISO } from 'date-fns'
+import { INITIAL_THEME, parseTheme } from '../../domain/theme'
 import type { MinutesEntry, MinutesPhoto, RehearsalBundle } from '../../domain/types'
 import { toIso, weekStartOf } from '../../domain/week'
 import { RepositoryError, type Repository } from '../repository'
@@ -309,6 +310,21 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         const { error: e2 } = await sb.storage.from(MINUTES_BUCKET).remove(paths)
         fail(e2)
       }
+    },
+
+    async getTheme() {
+      const { data, error } = await sb.from('app_settings').select('theme').eq('id', 1).maybeSingle()
+      // Αν δεν έχει τρέξει ακόμα το migration του θέματος, η εφαρμογή δουλεύει με τα αρχικά χρώματα.
+      if (error?.code === '42P01' || error?.code === 'PGRST205') return INITIAL_THEME
+      fail(error)
+      return parseTheme(data?.theme)
+    },
+
+    async saveTheme({ theme, memberId }) {
+      const { error } = await sb
+        .from('app_settings')
+        .upsert({ id: 1, theme, updated_by: memberId, updated_at: new Date().toISOString() })
+      fail(error)
     },
 
     subscribe(onChange) {

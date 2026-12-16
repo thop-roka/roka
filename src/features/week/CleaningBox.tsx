@@ -42,7 +42,7 @@ export function CleaningBox({
       aria-label="Καθαριότητα"
       className={clsx(
         'grid grid-cols-[1fr_auto] gap-3 rounded-2xl border p-3',
-        summary.covered ? 'border-[#cfe3d6] bg-leaf-wash' : 'border-[#f3d2c8] bg-[#fff8f5]',
+        summary.covered ? 'border-leaf-line bg-leaf-wash' : 'border-alert-line bg-alert-wash',
       )}
     >
       <div className="flex flex-col gap-2">

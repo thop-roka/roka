@@ -104,7 +104,7 @@ export function PhotoViewer({
             if (e.key === 'ArrowRight') go(i + 1)
             if (e.key === 'ArrowLeft') go(i - 1)
           }}
-          className="fixed inset-0 z-[55] flex flex-col bg-[#0f1411] text-white outline-none"
+          className="fixed inset-0 z-[55] flex flex-col bg-viewer text-white outline-none"
         >
           <div className="flex items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),12px)] pb-2">
             <Dialog.Title className="m-0 flex flex-1 flex-col leading-tight">

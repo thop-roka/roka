@@ -57,7 +57,7 @@ export function Flags({
                 type="button"
                 aria-label={`Αφαίρεση σημαιακιού ${t.label}`}
                 onClick={() => remove.mutate({ rehearsalId, tagId: t.id })}
-                className="flex h-5.5 w-5.5 items-center justify-center rounded-full bg-[#d9d5f7] text-xs leading-none"
+                className="flex h-5.5 w-5.5 items-center justify-center rounded-full bg-flag-line text-xs leading-none"
               >
                 ×
               </button>
@@ -69,7 +69,7 @@ export function Flags({
             type="button"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
-            className="min-h-8 rounded-full border border-dashed border-[#7c6fd6] bg-white px-2.5 text-[13px] font-bold text-flag"
+            className="min-h-8 rounded-full border border-dashed border-flag-dashed bg-white px-2.5 text-[13px] font-bold text-flag"
           >
             + Σημαιάκι
           </button>
@@ -79,7 +79,7 @@ export function Flags({
       {canEdit && open && (
         <form
           onSubmit={submit}
-          className="flex flex-col gap-2 rounded-2xl border border-[#d9d5f7] bg-[#f6f5fe] p-3"
+          className="flex flex-col gap-2 rounded-2xl border border-flag-line bg-flag-wash p-3"
         >
           <label htmlFor={`flag-${rehearsalId}`} className="text-[13px] font-bold text-flag">
             Νέο σημαιάκι ή επιλογή από τη λίστα
@@ -91,7 +91,7 @@ export function Flags({
               maxLength={40}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="π.χ. Μάσκες"
-              className="min-w-0 flex-1 rounded-xl border border-[#c9c3f0] px-2.5 py-2 text-[15px]"
+              className="min-w-0 flex-1 rounded-xl border border-flag-control px-2.5 py-2 text-[15px]"
             />
             <button
               type="submit"
@@ -108,7 +108,7 @@ export function Flags({
                   key={s.id}
                   type="button"
                   onClick={() => addLabel(s.label)}
-                  className="min-h-8 rounded-full border border-[#c9c3f0] bg-white px-2.5 text-[13px] font-semibold text-flag"
+                  className="min-h-8 rounded-full border border-flag-control bg-white px-2.5 text-[13px] font-semibold text-flag"
                 >
                   + {s.label}
                 </button>

@@ -253,3 +253,39 @@ describe('παλιά πρακτικά', () => {
     expect(within(picker).getByRole('option', { selected: true })).toHaveTextContent('Τρίτη 29 Δεκεμβρίου')
   })
 })
+
+describe('εμφάνιση', () => {
+  afterEach(() => document.documentElement.removeAttribute('style'))
+
+  it('ο συντονιστής αλλάζει χρώματα και τα αποθηκεύει για όλους', async () => {
+    const { user, repository } = setup() // η Ζωή είναι συντονίστρια στο demo
+    await user.click(await screen.findByRole('button', { name: '🎨 Εμφάνιση' }))
+    const panel = await screen.findByRole('dialog', { name: 'Εμφάνιση' })
+
+    await user.click(within(panel).getByRole('button', { name: /Θάλασσα/ }))
+    expect(document.documentElement.style.getPropertyValue('--color-leaf')).toBe('#1f6fa8')
+    expect(repository.state.theme.colors).toEqual({})
+
+    await user.click(within(panel).getByRole('button', { name: 'Αποθήκευση για όλους' }))
+    expect(await screen.findByText('Αποθηκεύτηκε. Το βλέπουν όλοι.')).toBeInTheDocument()
+    expect(repository.state.theme.colors.leaf).toBe('#1f6fa8')
+    expect(screen.queryByRole('dialog', { name: 'Εμφάνιση' })).not.toBeInTheDocument()
+    expect(document.documentElement.style.getPropertyValue('--color-leaf')).toBe('#1f6fa8')
+  })
+
+  it('η ακύρωση γυρίζει στο αποθηκευμένο θέμα', async () => {
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: '🎨 Εμφάνιση' }))
+    const panel = await screen.findByRole('dialog', { name: 'Εμφάνιση' })
+    await user.click(within(panel).getByRole('button', { name: /Τερακότα/ }))
+    expect(document.documentElement.style.getPropertyValue('--color-leaf')).toBe('#a8482a')
+    await user.click(within(panel).getByRole('button', { name: 'Ακύρωση' }))
+    expect(document.documentElement.style.getPropertyValue('--color-leaf')).toBe('')
+  })
+
+  it('τα άλλα μέλη δεν βλέπουν την «Εμφάνιση»', async () => {
+    setup({ member: 'm-1' })
+    expect(await screen.findByRole('link', { name: 'Οδηγός χρήσης' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '🎨 Εμφάνιση' })).not.toBeInTheDocument()
+  })
+})

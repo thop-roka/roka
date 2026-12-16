@@ -65,7 +65,7 @@ export function LefterisBubble({ meId, onOpen }: { meId: string; onOpen: () => v
           <path
             d={`M0 1 L${TAIL_W} ${TAIL_H / 2} L0 ${TAIL_H - 1}`}
             fill="white"
-            stroke="#dce3de"
+            className="stroke-line"
             strokeWidth="1.2"
           />
           <path d={`M-1 2 V${TAIL_H - 2}`} stroke="white" strokeWidth="3" />

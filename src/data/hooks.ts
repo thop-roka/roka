@@ -4,6 +4,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import type { Theme } from '../domain/theme'
 import type { CleaningStatus, IsoDate, Role } from '../domain/types'
 import { useRepository } from './context'
 
@@ -16,6 +17,7 @@ export const keys = {
   minutesIndex: ['minutes'] as const,
   minutesPhotos: (rehearsalId: string) => ['minutes', rehearsalId] as const,
   changes: (from: IsoDate, to: IsoDate) => ['changes', from, to] as const,
+  theme: ['theme'] as const,
 }
 
 // ---------------------------------------------------------------- ανάγνωση
@@ -59,6 +61,11 @@ export function useMinutesPhotos(rehearsalId: string | undefined) {
     // Τα links των φωτογραφιών ισχύουν μία ώρα: τα ανανεώνουμε πριν λήξουν.
     refetchInterval: 45 * 60 * 1000,
   })
+}
+
+export function useTheme() {
+  const repo = useRepository()
+  return useQuery({ queryKey: keys.theme, queryFn: () => repo.getTheme(), staleTime: 10 * 60 * 1000 })
 }
 
 export function useChanges(from: IsoDate, to: IsoDate) {
@@ -156,6 +163,11 @@ export function useUploadMinutes() {
 export function useDeleteMinutesPhoto() {
   const repo = useRepository()
   return useRepoMutation((photoId: string) => repo.deleteMinutesPhoto(photoId))
+}
+
+export function useSaveTheme() {
+  const repo = useRepository()
+  return useRepoMutation((i: { theme: Theme; memberId: string }) => repo.saveTheme(i))
 }
 
 // ---------------------------------------------------------------- realtime
