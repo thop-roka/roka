@@ -30,7 +30,7 @@ export function GroupCodeScreen({ onSignedIn, demoHint }: { onSignedIn: () => vo
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-5">
       <div className="flex flex-col items-center gap-2">
         <h1 className="m-0">
-          <RokaWordmark height={84} />
+          <RokaWordmark height={110} />
         </h1>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-3">

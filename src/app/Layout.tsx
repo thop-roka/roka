@@ -74,7 +74,7 @@ export function Layout({
           <MinutesIcon />
         </RoundIconButton>
         <h1 className="m-0 flex min-w-0 flex-1 justify-center">
-          <RokaWordmark height={40} />
+          <RokaWordmark height={56} />
         </h1>
         <RoundIconButton
           aria-label={pending ? `Μαρούλια: ${pending} για συμπλήρωση` : 'Μαρούλια'}

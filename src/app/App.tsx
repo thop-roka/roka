@@ -98,7 +98,7 @@ function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
       <span role="img" aria-label={config.appName}>
-        <RokaWordmark height={72} />
+        <RokaWordmark height={96} />
       </span>
     </div>
   )
