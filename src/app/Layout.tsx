@@ -55,6 +55,17 @@ export function Layout({
   return (
     // Φαρδιά περιθώρια γύρω γύρω: χώρος για γραφιστικά και πιο «ανάλαφρη» σελίδα.
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),28px)]">
+      {/* Το όνομα πάνω αριστερά, μικρό, για να μην πιάνει χώρο κάτω από το logo. */}
+      <div className="flex pb-1">
+        <button
+          type="button"
+          onClick={onSwitchMember}
+          aria-label={`Είσαι ${me?.name ?? ''}. Αλλαγή ατόμου`}
+          className="max-w-[60%] truncate text-[13px] font-semibold text-ink-2 underline decoration-dotted"
+        >
+          {me?.name ?? '…'}
+        </button>
+      </div>
       <header className="flex items-center gap-2.5 pb-4">
         <RoundIconButton
           aria-label={`Τα πρακτικά του ${genitive(config.minutesOwner)}`}
@@ -62,24 +73,14 @@ export function Layout({
         >
           <MinutesIcon />
         </RoundIconButton>
-        <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-          <h1 className="m-0">
-            <RokaWordmark height={40} />
-          </h1>
-          <button
-            type="button"
-            onClick={onSwitchMember}
-            aria-label={`Είσαι ${me?.name ?? ''}. Αλλαγή ατόμου`}
-            className="max-w-full truncate text-[13px] font-semibold text-ink-2 underline decoration-dotted"
-          >
-            {me?.name ?? '…'}
-          </button>
-        </div>
+        <h1 className="m-0 flex min-w-0 flex-1 justify-center">
+          <RokaWordmark height={40} />
+        </h1>
         <RoundIconButton
           aria-label={pending ? `Μαρούλια: ${pending} για συμπλήρωση` : 'Μαρούλια'}
           onClick={() => setLettucesOpen(true)}
         >
-          <LettuceArt size={34} />
+          <LettuceArt size={42} />
           {pending > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warn px-1 text-[11px] font-extrabold text-white">
               {pending}

@@ -68,13 +68,13 @@ describe('εβδομάδα', () => {
 
   it('δείχνει το «μόνο μία μέρα» μόνο στην εξεταστική', async () => {
     setup()
-    expect(await screen.findByLabelText('Αυτή την εβδομάδα έρχομαι μόνο μία μέρα')).not.toBeChecked()
+    expect(await screen.findByLabelText('Θα έρθω σε μία από τις δύο που δήλωσα')).not.toBeChecked()
   })
 
   it('κρύβει το «μόνο μία μέρα» εκτός εξεταστικής', async () => {
     setup({ today: new Date(2027, 2, 1, 12) })
     await screen.findByRole('tab', { name: /Τρίτη 2\/3/ })
-    expect(screen.queryByLabelText('Αυτή την εβδομάδα έρχομαι μόνο μία μέρα')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Θα έρθω σε μία από τις δύο που δήλωσα')).not.toBeInTheDocument()
   })
 
   it('καλύπτει την καθαριότητα με το δεύτερο «Ναι»', async () => {
