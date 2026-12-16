@@ -253,13 +253,17 @@ export function GhostButton({ className, ...rest }: ButtonHTMLAttributes<HTMLBut
   )
 }
 
-export function RoundIconButton({ className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+export function RoundIconButton({
+  className,
+  small,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { small?: boolean }) {
   return (
     <button
       type="button"
       className={clsx(
         'relative flex flex-none items-center justify-center rounded-full border border-control bg-white hover:brightness-95 disabled:opacity-35',
-        'h-11 w-11',
+        small ? 'h-9 w-9' : 'h-11 w-11',
         className,
       )}
       {...rest}

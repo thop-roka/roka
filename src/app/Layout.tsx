@@ -82,7 +82,10 @@ export function Layout({
         </RoundIconButton>
       </header>
 
-      <nav aria-label="Προβολή" className="mb-5 grid grid-cols-3 gap-1 rounded-full bg-[#e3e9e5] p-1">
+      <nav
+        aria-label="Προβολή"
+        className="mx-auto mb-5 grid w-full max-w-[270px] grid-cols-3 gap-0.5 rounded-full bg-[#e3e9e5] p-[3px]"
+      >
         {TABS.map((t) => (
           <NavLink
             key={t.to}
@@ -90,7 +93,7 @@ export function Layout({
             end
             className={({ isActive }) =>
               clsx(
-                'flex min-h-10 items-center justify-center rounded-full text-[15px] font-bold no-underline',
+                'flex min-h-8 items-center justify-center rounded-full text-[13px] font-bold no-underline',
                 isActive ? 'bg-ink text-white' : 'text-ink',
               )
             }

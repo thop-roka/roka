@@ -49,27 +49,28 @@ export function WeekPage({ meId }: { meId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <nav aria-label="Εβδομάδα" className="flex items-center gap-2">
+      <nav aria-label="Εβδομάδα" className="mx-auto flex w-full max-w-[280px] items-center gap-2">
         <RoundIconButton
           aria-label="Προηγούμενη εβδομάδα"
           disabled={weekStart <= fallback.weekStart}
           onClick={() => go(shiftWeek(weekStart, -1), day)}
+          small
         >
           <ChevronLeftIcon />
         </RoundIconButton>
         <div className="flex flex-1 flex-col items-center">
-          <span className="text-base font-extrabold">{formatWeekLabel(weekStart)}</span>
+          <span className="text-sm font-extrabold">{formatWeekLabel(weekStart)}</span>
           {weekStart !== fallback.weekStart && (
             <button
               type="button"
               onClick={() => go(fallback.weekStart, fallback.day)}
-              className="text-[13px] font-bold text-leaf-ink underline"
+              className="text-xs font-bold text-leaf-ink underline"
             >
               Πίσω στην επόμενη πρόβα
             </button>
           )}
         </div>
-        <RoundIconButton aria-label="Επόμενη εβδομάδα" onClick={() => go(shiftWeek(weekStart, 1), day)}>
+        <RoundIconButton aria-label="Επόμενη εβδομάδα" onClick={() => go(shiftWeek(weekStart, 1), day)} small>
           <ChevronRightIcon />
         </RoundIconButton>
       </nav>
