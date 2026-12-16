@@ -1,8 +1,7 @@
 /**
- * Η κάρτα μιας πρόβας: σημαιάκια, Εμψύχωση, Ηθοποιοί (με το σύνολο), Καθαριότητα.
+ * Η κάρτα μιας πρόβας: σημαιάκια, Εμψύχωση, Ηθοποιά (με το σύνολο), Καθαριότητα.
  * Δεξιά σε κάθε ενότητα, ένα στρογγυλό βέλος: «μπαίνω εδώ». Πατημένο ξανά → «Όχι».
  */
-import { config } from '../../config'
 import { useSetParticipation } from '../../data/hooks'
 import {
   actorsSummary,
@@ -22,7 +21,7 @@ import { orangeChecker, pillVariant, type WeekModel } from './model'
 import { NameGroup, type NameEntry } from './NameGroup'
 
 export function actorsBadge(s: ActorsSummary): { tone: Tone; text: string } {
-  if (s.level === 'ok') return { tone: 'ok', text: `${s.count} ηθοποιοί ✓` }
+  if (s.level === 'ok') return { tone: 'ok', text: `${s.count} ηθοποιά ✓` }
   if (s.level === 'maybe') return { tone: 'maybe', text: `${s.count} με τους πορτοκαλί` }
   return { tone: 'warn', text: missingText(s.missing) }
 }
@@ -121,7 +120,7 @@ export function RehearsalCard({
       <section className="grid grid-cols-[1fr_auto] gap-3 border-t border-line-2 pt-3">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="m-0 text-[15px] font-extrabold">Ηθοποιοί — {actors.count}</h3>
+            <h3 className="m-0 text-[15px] font-extrabold">Ηθοποιά — {actors.count}</h3>
             <Badge tone={badge.tone}>{badge.text}</Badge>
           </div>
           <NameGroup
@@ -135,11 +134,6 @@ export function RehearsalCard({
               actorEntries.length === 0 && <span className="text-sm text-muted">Κανένα άτομο ακόμα</span>
             }
           />
-          {actors.level !== 'ok' && (
-            <p className="m-0 text-[13px] text-muted">
-              Το πρόγραμμα εμψύχωσης γίνεται με {config.minActors}+ ηθοποιούς (χωρίς τους εμψυχωτές).
-            </p>
-          )}
           {anyOrange && (
             <p className="m-0 flex items-center gap-1.5 text-[13px] text-orange-ink">
               <span className="h-2.5 w-2.5 rounded-full bg-orange" aria-hidden="true" />

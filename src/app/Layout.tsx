@@ -103,8 +103,8 @@ export function Layout({
         ))}
       </nav>
 
-      {/* Το περιεχόμενο κάτω από κεφαλίδα και καρτέλες είναι λίγο μικρότερο. */}
-      <main className="flex-1 [zoom:0.88]">
+      {/* Το περιεχόμενο κάτω από κεφαλίδα και καρτέλες: λίγο μικρότερο και με αέρα αριστερά/δεξιά. */}
+      <main className="flex-1 px-5 [zoom:0.88]">
         <OpenMinutesProvider open={openMinutes}>{children}</OpenMinutesProvider>
       </main>
 

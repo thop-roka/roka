@@ -42,7 +42,7 @@ SUPABASE_TEST_URL=http://127.0.0.1:54321 SUPABASE_TEST_ANON_KEY=<ANON_KEY από
 ```
 src/
   config.ts          όρια, ώρες, περίοδοι (π.χ. εξεταστική): αλλάζουν εδώ
-  domain/            κανόνες χωρίς UI (πορτοκαλί, ≥10 ηθοποιοί, καθαριότητα ≥2, ιστορικό ανά ώρα)
+  domain/            κανόνες χωρίς UI (πορτοκαλί, ≥10 ηθοποιά, καθαριότητα ≥2, ιστορικό ανά ώρα)
   data/              Repository: memory/ (demo, tests) και supabase/ (παραγωγή)
   features/          ένας φάκελος ανά οθόνη: auth, week, month, lettuces, minutes, history
   ui/                κοινά components, εικονίδια, σχέδια (ρόκα, μαρούλι)

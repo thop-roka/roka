@@ -123,7 +123,7 @@ export function HistoryPage() {
                 </div>
                 {!rehearsal.cancelled && (
                   <span className="text-sm text-ink-2">
-                    Εμψύχωση: {facilitators.join(', ') || '—'} · Ηθοποιοί: {yesMembers(b, 'actor').length}
+                    Εμψύχωση: {facilitators.join(', ') || '—'} · Ηθοποιά: {yesMembers(b, 'actor').length}
                     {b.tags.length > 0 && ` · ${b.tags.map((t) => t.label).join(', ')}`}
                   </span>
                 )}
