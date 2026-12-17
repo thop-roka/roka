@@ -26,7 +26,7 @@ export function NameGroup({
   members,
   variantOf,
   after,
-  compact = false,
+  compact = true,
 }: {
   kind: 'participation' | 'cleaning'
   rehearsalId: string
@@ -36,7 +36,7 @@ export function NameGroup({
   variantOf: (memberId: string) => PillVariant
   /** Κάτι που μπαίνει μετά τα ονόματα της πρώτης σειράς (π.χ. «ελεύθερη θέση»). */
   after?: React.ReactNode
-  /** Μικρότερα ονόματα, σαν λίστα. */
+  /** Μικρά ονόματα, σαν λίστα (το προεπιλεγμένο). */
   compact?: boolean
 }) {
   const [openId, setOpenId] = useState<string | null>(null)

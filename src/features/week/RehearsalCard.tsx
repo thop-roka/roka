@@ -61,7 +61,6 @@ function NotYes({
           meId={meId}
           members={members}
           variantOf={() => 'normal'}
-          compact
         />
       )}
     </div>
@@ -164,7 +163,6 @@ export function RehearsalCard({
             meId={meId}
             members={members}
             variantOf={variantOf}
-            compact
             after={
               actorEntries.length === 0 && <span className="text-sm text-muted">Κανένα άτομο ακόμα</span>
             }
