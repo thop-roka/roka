@@ -1,0 +1,81 @@
+# Η Ρόκα στο Discord
+
+Τι κάνει:
+
+- **Ειδοποιήσεις στο κανάλι της ομάδας**
+  - Δευτέρα 09:00: οι πρόβες της εβδομάδας.
+  - Μέρα πρόβας 12:00: «Απόψε πρόβα!» (και τι λείπει).
+  - Παραμονή 19:00: «Αύριο λείπουν…», μόνο αν λείπουν ηθοποιά ή καθαριότητα.
+  - Νέο μαρούλι, και νέα πρακτικά.
+- **Δηλώσεις με κουμπιά** κάτω από κάθε πρόβα: Ηθοποιός / Εμψύχωση / Δεν έρχομαι,
+  Καθαριότητα / Ίσως / Όχι καθαριότητα. Το μήνυμα ενημερώνεται με τα νέα νούμερα.
+- **Εντολές**: `/είμαι` (μία φορά: ποιο άτομο της ομάδας είσαι) και `/πρόβες` (οι επόμενες πρόβες, μόνο για σένα).
+
+Όλα δουλεύουν δωρεάν: μια Edge Function του Supabase (`supabase/functions/discord`), το pg_cron για τις ώρες
+και triggers για μαρούλια/πρακτικά. Δεν χρειάζεται server που να τρέχει συνέχεια.
+
+Οι ώρες είναι σε UTC στη βάση: το καλοκαίρι όλα έρχονται μία ώρα αργότερα (10:00, 13:00, 20:00).
+
+## Στήσιμο (μία φορά)
+
+### 1. Η εφαρμογή στο Discord
+
+1. https://discord.com/developers/applications → **New Application** → όνομα «Ρόκα».
+2. **General Information**: κράτα το **Application ID** και το **Public Key**.
+3. **Bot** → **Reset Token** → κράτα το **token** (φαίνεται μία φορά, μην το δώσεις σε κανέναν).
+4. **OAuth2 → URL Generator**: τσέκαρε `bot` και `applications.commands`. Στα Bot Permissions:
+   `View Channels`, `Send Messages`, `Embed Links`. Άνοιξε το link που βγαίνει και διάλεξε τον server της ομάδας.
+5. Στο Discord: Ρυθμίσεις χρήστη → Advanced → **Developer Mode**. Μετά δεξί κλικ στο κανάλι → **Copy Channel ID**,
+   και δεξί κλικ στον server → **Copy Server ID**.
+
+### 2. Τα μυστικά στο Supabase
+
+Supabase → **Edge Functions → Secrets** → πρόσθεσε:
+
+| Όνομα                | Τιμή                                                               |
+| -------------------- | ------------------------------------------------------------------ |
+| `DISCORD_PUBLIC_KEY` | το Public Key                                                      |
+| `DISCORD_BOT_TOKEN`  | το token του bot                                                   |
+| `DISCORD_CHANNEL_ID` | το Channel ID                                                      |
+| `ROKA_CRON_SECRET`   | το μυστικό από το SQL αρχείο του βήματος 3 (`discord_cron_secret`) |
+| `ROKA_SITE_URL`      | (προαιρετικό) `https://thop-roka.github.io/roka/`                  |
+
+### 3. Η βάση
+
+Τρέξε στο SQL Editor το αρχείο `supabase/run-in-dashboard-…-discord.local.sql` (δεν είναι στο GitHub: έχει το
+μυστικό). Είναι το migration `20261217020000_discord.sql`, μαζί με τη διεύθυνση της function και το μυστικό στο Vault.
+
+### 4. Η function
+
+```sh
+npx supabase login
+npx supabase functions deploy discord --project-ref <project ref> --no-verify-jwt
+```
+
+### 5. Σύνδεση Discord → function
+
+Developer Portal → **General Information → Interactions Endpoint URL**:
+`https://<project ref>.supabase.co/functions/v1/discord` → **Save**. Το Discord το δοκιμάζει αμέσως. Αν βγάλει
+λάθος, έλεγξε το `DISCORD_PUBLIC_KEY` και ότι έγινε το βήμα 4.
+
+### 6. Οι εντολές
+
+```sh
+DISCORD_APP_ID=… DISCORD_BOT_TOKEN=… DISCORD_GUILD_ID=<Server ID> node scripts/discord/register-commands.mjs
+```
+
+Μετά, στο Discord, ο καθένας γράφει μία φορά `/είμαι` και διαλέγει το όνομά του.
+
+## Ασφάλεια
+
+- Τα αιτήματα από το Discord ελέγχονται με την υπογραφή τους (Public Key). Τα αιτήματα της βάσης με το
+  `ROKA_CRON_SECRET`. Όλα τα άλλα απορρίπτονται.
+- Η function γράφει στη βάση με το service role, μόνο τις δηλώσεις του ατόμου που πάτησε το κουμπί.
+- Το `/είμαι` εμπιστεύεται όποιον είναι στον server, όπως και το site εμπιστεύεται όποιον ξέρει τον κωδικό.
+- Τα μηνύματα δεν κάνουν mention σε κανέναν.
+
+## Δοκιμές
+
+- `supabase/functions/discord/render.test.ts`: τα μηνύματα και τα κουμπιά (τρέχει με `npm test`).
+- Τοπικά: `npx supabase functions serve discord --no-verify-jwt --env-file <αρχείο>` με δικό σου ζευγάρι
+  κλειδιών Ed25519 και `DISCORD_API_URL` σε ψεύτικο server, για να μη φεύγουν μηνύματα στο αληθινό Discord.
