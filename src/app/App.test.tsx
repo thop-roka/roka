@@ -48,11 +48,11 @@ describe('εβδομάδα', () => {
     expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Τρίτη 12\/1/ })).toHaveAttribute('aria-selected', 'true')
 
-    await user.click(screen.getByRole('button', { name: 'Έρχομαι ως ηθοποιός' }))
+    await user.click(screen.getByRole('button', { name: 'Έρχομαι ως ηθοποιό' }))
 
     expect(await screen.findByText('Ηθοποιά — 10')).toBeInTheDocument()
     // Βέρα και Δανάη είναι πορτοκαλί, άρα οι σίγουροι είναι 8: φτάνουν μόνο αν έρθουν κι αυτές.
-    expect(screen.getByText('10 με τους πορτοκαλί')).toBeInTheDocument()
+    expect(screen.getByText('Χρειάζονται 2 πορτοκαλί')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Γράψε σχόλιο' })).toHaveTextContent('Ζωή (εσύ)')
   })
 
@@ -62,7 +62,7 @@ describe('εβδομάδα', () => {
 
     expect(await screen.findByText('Ηθοποιά — 11')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Μπαίνω στην εμψύχωση' })).toBeDisabled()
-    expect(screen.getByText('11 με τους πορτοκαλί')).toBeInTheDocument()
+    expect(screen.getByText('Χρειάζεται 1 πορτοκαλί')).toBeInTheDocument()
     expect(screen.getByText(/2 άτομα είπαν Ναι και στις δύο/)).toBeInTheDocument()
   })
 

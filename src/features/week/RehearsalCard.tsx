@@ -3,6 +3,7 @@
  * Δεξιά σε κάθε ενότητα, ένα στρογγυλό βέλος: «μπαίνω εδώ». Πατημένο ξανά → «Όχι».
  */
 import { useState } from 'react'
+import { config } from '../../config'
 import { useSetParticipation } from '../../data/hooks'
 import {
   actorsSummary,
@@ -21,9 +22,23 @@ import { Flags } from './FlagEditor'
 import { orangeChecker, pillVariant, type WeekModel } from './model'
 import { NameGroup, type NameEntry } from './NameGroup'
 
+/** Το label των ηθοποιών στον Μήνα: με τον αριθμό, γιατί εκεί δεν φαίνεται αλλού. */
 export function actorsBadge(s: ActorsSummary): { tone: Tone; text: string } {
   if (s.level === 'ok') return { tone: 'ok', text: `${s.count} ηθοποιά ✓` }
   if (s.level === 'maybe') return { tone: 'maybe', text: `${s.count} με τους πορτοκαλί` }
+  return { tone: 'warn', text: missingText(s.missing) }
+}
+
+/** Το label στην κάρτα: ο αριθμός είναι ήδη στον τίτλο, οπότε λέει μόνο τι χρειάζεται για να γίνει πρόβα. */
+export function actorsNeed(
+  s: ActorsSummary,
+  minActors: number = config.minActors,
+): { tone: Tone; text: string } {
+  if (s.level === 'ok') return { tone: 'ok', text: 'Γίνεται ✓' }
+  if (s.level === 'maybe') {
+    const n = minActors - s.certain
+    return { tone: 'maybe', text: n === 1 ? 'Χρειάζεται 1 πορτοκαλί' : `Χρειάζονται ${n} πορτοκαλί` }
+  }
   return { tone: 'warn', text: missingText(s.missing) }
 }
 
@@ -85,7 +100,7 @@ export function RehearsalCard({
   const myRole = roleOf(bundle, meId)
   const facilitation = facilitationSummary(bundle)
   const actors = actorsSummary(bundle, week.bundles, week.oneDay)
-  const badge = actorsBadge(actors)
+  const badge = actorsNeed(actors)
   const isOrange = orangeChecker(week)
   const variantOf = (id: string) => pillVariant(id, meId, isOrange(id))
   const day = dayKeyOf(rehearsal.date)
@@ -177,8 +192,8 @@ export function RehearsalCard({
         </div>
         <RailButton
           joined={myRole === 'actor'}
-          caption="Ηθοποιός"
-          label={myRole === 'actor' ? 'Δεν έρχομαι ως ηθοποιός' : 'Έρχομαι ως ηθοποιός'}
+          caption="Ηθοποιό"
+          label={myRole === 'actor' ? 'Δεν έρχομαι ως ηθοποιό' : 'Έρχομαι ως ηθοποιό'}
           disabled={setParticipation.isPending}
           onClick={() => toggle('actor')}
         />

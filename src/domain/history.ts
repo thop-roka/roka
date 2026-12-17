@@ -1,9 +1,9 @@
-/** Μετατρέπει μια εγγραφή του ιστορικού σε πρόταση που διαβάζεται («Ναι ως ηθοποιός → Όχι»). */
+/** Μετατρέπει μια εγγραφή του ιστορικού σε πρόταση που διαβάζεται («Ναι ως ηθοποιό → Όχι»). */
 import type { ChangeLogEntry } from './types'
 import { formatShortDate } from './week'
 
 const participationText: Record<string, string> = {
-  'actor:yes': 'Ναι ως ηθοποιός',
+  'actor:yes': 'Ναι ως ηθοποιό',
   'facilitator:yes': 'Ναι στην εμψύχωση',
   'actor:no': 'Όχι',
   'facilitator:no': 'Όχι',

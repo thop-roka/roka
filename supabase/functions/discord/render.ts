@@ -160,7 +160,7 @@ export function rehearsalMessage(r: RehearsalView, ctx: RenderContext, intro?: s
     ],
     components: [
       row(
-        button('Ηθοποιός', `p:${r.id}:actor`, BUTTON.success, '🎭'),
+        button('Ηθοποιό', `p:${r.id}:actor`, BUTTON.success, '🎭'),
         button('Εμψύχωση', `p:${r.id}:facilitator`, BUTTON.primary, '✨'),
         button('Δεν έρχομαι', `p:${r.id}:no`, BUTTON.secondary),
       ),

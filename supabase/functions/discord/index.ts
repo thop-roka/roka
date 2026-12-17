@@ -127,7 +127,7 @@ async function interaction(i: Interaction) {
       else await data.setCleaning(sb, action.rehearsalId, me.id, action.status)
     } catch (e) {
       if (String(e).includes('facilitation_full'))
-        return ephemeral('Η εμψύχωση αυτής της πρόβας έχει ήδη 2 άτομα. Μπορείς να έρθεις ως ηθοποιός.')
+        return ephemeral('Η εμψύχωση αυτής της πρόβας έχει ήδη 2 άτομα. Μπορείς να έρθεις ως ηθοποιό.')
       throw e
     }
 
@@ -150,7 +150,7 @@ async function interaction(i: Interaction) {
 function confirmation(action: NonNullable<ReturnType<typeof parseAction>>, date: string): string {
   const day = dayLabel(date)
   if (action.kind === 'participation') {
-    if (action.role === 'actor') return `✅ ${day}: έρχεσαι ως ηθοποιός.`
+    if (action.role === 'actor') return `✅ ${day}: έρχεσαι ως ηθοποιό.`
     if (action.role === 'facilitator') return `✅ ${day}: έρχεσαι για εμψύχωση.`
     return `✅ ${day}: δεν έρχεσαι.`
   }

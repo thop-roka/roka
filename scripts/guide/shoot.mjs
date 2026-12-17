@@ -150,15 +150,15 @@ await sleep(600)
 await scrollTo('[role=tablist]', null, 'start')
 await shot('3-provo', [
   ['[role=tab]', 'Τρίτη', 'badge'],
-  ['button', 'Έρχομαι ως ηθοποιός', 'left'],
+  ['button', 'Έρχομαι ως ηθοποιό', 'left'],
   ['button', 'Μπαίνω στην εμψύχωση', 'left'],
 ])
-await click('button', 'Έρχομαι ως ηθοποιός')
+await click('button', 'Έρχομαι ως ηθοποιό')
 await sleep(600)
 await scrollTo('button', 'Γράψε σχόλιο')
 await shot('3-dilothike', [
   ['button', 'Γράψε σχόλιο', 'badge'],
-  ['button', 'Δεν έρχομαι ως ηθοποιός', 'left'],
+  ['button', 'Δεν έρχομαι ως ηθοποιό', 'left'],
 ])
 await click('button', 'Γράψε σχόλιο')
 await js(
@@ -183,7 +183,7 @@ await js('window.scrollTo(0, 0)')
 await shot('5-minas', [
   ['a', 'Μήνας', 'badge'],
   ['button', 'Όλες', 'badge'],
-  ['li button[aria-pressed]', 'Ηθοποιός', 'badge'],
+  ['li button[aria-pressed]', 'Ηθοποιό', 'badge'],
 ])
 await scrollTo('section[aria-label^="Εβδομάδα"] label', 'Μόνο μία μέρα', 'center')
 await shot('5-mia-mera', [['section[aria-label^="Εβδομάδα"] label', 'Μόνο μία μέρα', 'badge']])

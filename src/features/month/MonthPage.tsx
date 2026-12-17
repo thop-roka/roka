@@ -1,6 +1,6 @@
 /**
  * Οι επόμενες 4 εβδομάδες σε μία οθόνη, για γρήγορη (και μαζική) δήλωση.
- * Η μαζική δήλωση βάζει «Ναι ως ηθοποιός» μόνο όπου δεν υπάρχει ήδη «Ναι».
+ * Η μαζική δήλωση βάζει «Ναι ως ηθοποιό» μόνο όπου δεν υπάρχει ήδη «Ναι».
  */
 import clsx from 'clsx'
 import { useNavigate } from 'react-router'
@@ -69,7 +69,7 @@ export function MonthPage({ meId }: { meId: string }) {
         aria-label="Μαζική δήλωση"
         className="flex flex-col gap-2 rounded-3xl border border-line bg-white p-3.5"
       >
-        <h2 className="m-0 text-base font-extrabold">Ναι ως ηθοποιός σε…</h2>
+        <h2 className="m-0 text-base font-extrabold">Ναι ως ηθοποιό σε…</h2>
         <div className="grid grid-cols-3 gap-2">
           <GhostButton disabled={bulk.isPending} onClick={() => declare()} className="px-2 text-sm">
             Όλες
@@ -166,7 +166,7 @@ function DayRow({
       {!rehearsal.cancelled && (
         <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5">
           <Toggle on={role === 'actor'} disabled={busy} onClick={() => toggleRole('actor')}>
-            Ηθοποιός
+            Ηθοποιό
           </Toggle>
           <Toggle
             on={role === 'facilitator'}

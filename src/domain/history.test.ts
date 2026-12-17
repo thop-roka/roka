@@ -15,7 +15,7 @@ const entry = (e: Partial<ChangeLogEntry>): ChangeLogEntry => ({
 
 describe('describeChange', () => {
   it('γράφει την πρώτη δήλωση', () => {
-    expect(describeChange(entry({ newValue: 'actor:yes' }))).toBe('Συμμετοχή: Ναι ως ηθοποιός')
+    expect(describeChange(entry({ newValue: 'actor:yes' }))).toBe('Συμμετοχή: Ναι ως ηθοποιό')
   })
 
   it('γράφει αλλαγή από Ναι σε Όχι', () => {
@@ -54,7 +54,7 @@ describe('summarizeByHour', () => {
       now,
     )
     expect(hours).toHaveLength(1)
-    expect(hours[0].changes.map(describeChange)).toEqual(['Συμμετοχή: Ναι ως ηθοποιός → Ναι στην εμψύχωση'])
+    expect(hours[0].changes.map(describeChange)).toEqual(['Συμμετοχή: Ναι ως ηθοποιό → Ναι στην εμψύχωση'])
   })
 
   it('κρύβει όποιον γύρισε εκεί που ήταν', () => {

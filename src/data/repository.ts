@@ -48,7 +48,7 @@ export interface Repository {
   setCleaning(input: { rehearsalId: string; memberId: string; status: CleaningStatus }): Promise<void>
   setCleaningComment(input: { rehearsalId: string; memberId: string; comment: string | null }): Promise<void>
   setOneDayWeek(input: { memberId: string; weekStart: IsoDate; value: boolean }): Promise<void>
-  /** Μαζικό «Ναι» ως ηθοποιός. Επιστρέφει πόσες πρόβες άλλαξαν. */
+  /** Μαζικό «Ναι» ως ηθοποιό. Επιστρέφει πόσες πρόβες άλλαξαν. */
   bulkParticipation(input: { memberId: string; rehearsalIds: string[] }): Promise<number>
 
   // ---- σημαιάκια
