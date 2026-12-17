@@ -54,6 +54,7 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         name: m.name,
         phone: m.phone,
         isCoordinator: m.is_coordinator,
+        canCancelRehearsals: m.is_coordinator || m.can_cancel_rehearsals,
         active: m.active,
       }))
     },
@@ -185,6 +186,11 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         newValue: c.new_value,
         comment: c.comment,
       }))
+    },
+
+    async setRehearsalCancelled({ rehearsalId, cancelled }) {
+      const { error } = await sb.from('rehearsal').update({ cancelled }).eq('id', rehearsalId)
+      fail(error)
     },
 
     async setParticipation({ rehearsalId, memberId, role }) {

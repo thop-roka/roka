@@ -2,7 +2,7 @@
 -- Όλα γίνονται μέσα σε transaction που αναιρείται στο τέλος, άρα δεν πειράζουν τα δεδομένα.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(20);
 
 -- Δικά μας δεδομένα, ανεξάρτητα από το seed.
 insert into member (id, name) values
@@ -118,6 +118,37 @@ select lives_ok(
   $$delete from member where id = '00000000-0000-0000-0000-0000000000a3'$$,
   'ένα μέλος σβήνεται μαζί με τις δηλώσεις του'
 );
+
+-- ---------------------------------------------------------------- Discord: αποχώρηση λίγο πριν την πρόβα
+
+select ok(discord_drop_window('2026-12-22', '2026-12-22 18:00+02') and discord_drop_window('2026-12-22', '2026-12-22 20:30+02'),
+  'μέσα στο παράθυρο 18:00–20:30');
+select ok(not discord_drop_window('2026-12-22', '2026-12-22 17:59+02') and not discord_drop_window('2026-12-22', '2026-12-22 20:31+02')
+  and not discord_drop_window('2026-12-24', '2026-12-22 19:00+02'),
+  'έξω από το παράθυρο ή άλλη μέρα');
+
+-- Στο test η ώρα είναι πάντα «μέσα» και η ειδοποίηση γράφεται σε πίνακα (όλα γίνονται rollback).
+create table sent (kind text, ref text);
+create or replace function public.discord_drop_window(rehearsal_date date, at timestamptz default now())
+returns boolean language sql stable set search_path = '' as 'select true';
+create or replace function public.discord_notify(kind text, ref text default null)
+returns void language sql security definer set search_path = '' as 'insert into public.sent values (kind, ref)';
+insert into rehearsal (id, date) values ('00000000-0000-0000-0000-0000000000d1', '2030-03-05');
+insert into member (id, name)
+  select ('00000000-0000-0000-0000-00000000d1' || lpad(i::text, 2, '0'))::uuid, 'Δοκιμή ' || i from generate_series(1, 11) i;
+insert into participation (rehearsal_id, member_id, role, status)
+  select '00000000-0000-0000-0000-0000000000d1', id, 'actor', 'yes' from member where name like 'Δοκιμή %';
+
+update participation set status = 'no' where rehearsal_id = '00000000-0000-0000-0000-0000000000d1'
+  and member_id = '00000000-0000-0000-0000-00000000d101';
+select is((select count(*)::int from sent), 0, 'από 11 σε 10 ηθοποιά: καμία ειδοποίηση');
+update participation set status = 'no' where rehearsal_id = '00000000-0000-0000-0000-0000000000d1'
+  and member_id = '00000000-0000-0000-0000-00000000d102';
+select results_eq('select kind, ref from sent', $$values ('drop', '00000000-0000-0000-0000-0000000000d1')$$,
+  'από 10 σε 9 ηθοποιά: ειδοποίηση');
+update participation set status = 'no' where rehearsal_id = '00000000-0000-0000-0000-0000000000d1'
+  and member_id = '00000000-0000-0000-0000-00000000d103';
+select is((select count(*)::int from sent), 1, 'από 9 σε 8: όχι δεύτερη ειδοποίηση');
 
 -- ---------------------------------------------------------------- ασφάλεια
 

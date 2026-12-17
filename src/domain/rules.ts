@@ -42,6 +42,8 @@ export type WeekBundles = Partial<Record<DayKey, RehearsalBundle>>
  * Τότε δεν ξέρουμε σε ποια θα έρθει, άρα μετρά ως αβέβαιο και στις δύο.
  */
 export function isOrange(memberId: string, week: WeekBundles, oneDayMembers: ReadonlySet<string>): boolean {
+  // Αν η μία πρόβα δεν θα γίνει, δεν υπάρχει αβεβαιότητα για την άλλη.
+  if (week.tue?.rehearsal.cancelled || week.thu?.rehearsal.cancelled) return false
   return oneDayMembers.has(memberId) && attends(week.tue, memberId) && attends(week.thu, memberId)
 }
 

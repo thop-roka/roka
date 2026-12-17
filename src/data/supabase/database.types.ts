@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"member": {
                   Row: {
-                    "active": boolean,"created_at": string,"id": string,"is_coordinator": boolean,"name": string,"phone": string | null
+                    "active": boolean,"can_cancel_rehearsals": boolean,"created_at": string,"id": string,"is_coordinator": boolean,"name": string,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name": string,"phone"?: string | null
+                    "active"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name": string,"phone"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name"?: string,"phone"?: string | null
+                    "active"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name"?: string,"phone"?: string | null
                   }
                   Relationships: [
                     

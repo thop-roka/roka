@@ -95,6 +95,9 @@ export function orangeMembers(week: RehearsalView[], oneDay: string[]): Set<stri
 
 // ---------------------------------------------------------------- μηνύματα
 
+/** Μήνυμα που το βλέπει μόνο ένα άτομο. */
+const EPHEMERAL_FLAG = 64
+
 /** Κουμπιά Discord (components). */
 const BUTTON = { primary: 1, secondary: 2, success: 3, danger: 4, link: 5 } as const
 
@@ -108,6 +111,7 @@ const button = (label: string, custom_id: string, style: number, emoji?: string)
 const linkButton = (label: string, url: string) => ({ type: 2, style: BUTTON.link, label, url })
 const row = (...components: unknown[]) => ({ type: 1, components })
 
+/** Η κάρτα της πρόβας στο κανάλι: ίδια για όλα τα άτομα, με ένα κουμπί «Δήλωσε». */
 export function rehearsalMessage(r: RehearsalView, ctx: RenderContext, intro?: string) {
   const s = summarize(r)
   const name = (id: string) => (ctx.names.get(id) ?? 'Κάποιο μέλος') + (ctx.orange.has(id) ? ' 🟠' : '')
@@ -158,24 +162,72 @@ export function rehearsalMessage(r: RehearsalView, ctx: RenderContext, intro?: s
         footer: orangeCount ? { text: '🟠 = θα έρθει σε μία από τις δύο πρόβες της εβδομάδας' } : undefined,
       },
     ],
-    components: [
-      row(
-        button('Ηθοποιό', `p:${r.id}:actor`, BUTTON.success, '🎭'),
-        button('Εμψύχωση', `p:${r.id}:facilitator`, BUTTON.primary, '✨'),
-        button('Δεν έρχομαι', `p:${r.id}:no`, BUTTON.secondary),
-      ),
-      row(
-        button('Καθαριότητα', `c:${r.id}:yes`, BUTTON.success, '🧹'),
-        button('Ίσως', `c:${r.id}:maybe`, BUTTON.secondary),
-        button('Όχι καθαριότητα', `c:${r.id}:no`, BUTTON.secondary),
-        linkButton('Στη Ρόκα', url),
-      ),
-    ],
+    components: [row(button('Δήλωσε', `d:${r.id}`, BUTTON.success, '✋'), linkButton('Στη Ρόκα', url))],
     allowed_mentions: { parse: [] },
   }
 }
 
-/** Τι λείπει, σε μία πρόταση (για το «αύριο»). Κενό = δεν λείπει τίποτα. */
+/** Τι έχει δηλώσει ένα άτομο σε μία πρόβα. Κενό = τίποτα ακόμα. */
+export function myAnswers(r: RehearsalView, memberId: string): string[] {
+  const p = r.participations.find((x) => x.memberId === memberId)
+  const c = r.cleaning.find((x) => x.memberId === memberId)
+  const out: string[] = []
+  if (p)
+    out.push(
+      p.status === 'no'
+        ? '❌ Δεν έρχεσαι'
+        : p.role === 'actor'
+          ? '✅ Έρχεσαι ως ηθοποιό'
+          : '✅ Έρχεσαι για εμψύχωση',
+    )
+  if (c)
+    out.push(
+      { yes: '🧹 Καθαριότητα: ναι', maybe: '🧹 Καθαριότητα: ίσως', no: '🧹 Όχι καθαριότητα' }[c.status],
+    )
+  return out
+}
+
+/**
+ * Η ίδια πρόβα, ιδιωτικά για ένα άτομο: κουμπιά μόνο για ό,τι δεν έχει δηλώσει, και «Αλλαγή» για τα υπόλοιπα.
+ * `cardId`: το μήνυμα του καναλιού που πρέπει να ενημερωθεί μετά τη δήλωση (αν ξεκίνησε από εκεί).
+ */
+export function personalMessage(
+  r: RehearsalView,
+  ctx: RenderContext,
+  memberId: string,
+  { editing = false, cardId }: { editing?: boolean; cardId?: string } = {},
+) {
+  const card = rehearsalMessage(r, ctx)
+  const answers = myAnswers(r, memberId)
+  const content = answers.length ? `**Εσύ:** ${answers.join(' · ')}` : 'Δεν έχεις δηλώσει ακόμα.'
+  if (r.cancelled) return { ...card, content, flags: EPHEMERAL_FLAG }
+
+  const suffix = cardId ? `:${cardId}` : ''
+  const askPart = editing || !r.participations.some((p) => p.memberId === memberId)
+  const askCleaning = editing || !r.cleaning.some((c) => c.memberId === memberId)
+  const components: unknown[] = []
+  if (askPart)
+    components.push(
+      row(
+        button('Ηθοποιό', `p:${r.id}:actor${suffix}`, BUTTON.success, '🎭'),
+        button('Εμψύχωση', `p:${r.id}:facilitator${suffix}`, BUTTON.primary, '✨'),
+        button('Δεν έρχομαι', `p:${r.id}:no${suffix}`, BUTTON.secondary),
+      ),
+    )
+  if (askCleaning)
+    components.push(
+      row(
+        button('Καθαριότητα', `c:${r.id}:yes${suffix}`, BUTTON.success, '🧹'),
+        button('Ίσως', `c:${r.id}:maybe${suffix}`, BUTTON.secondary),
+        button('Όχι καθαριότητα', `c:${r.id}:no${suffix}`, BUTTON.secondary),
+      ),
+    )
+  if (answers.length && !editing)
+    components.push(row(button('Αλλαγή', `e:${r.id}:open${suffix}`, BUTTON.secondary, '✏️')))
+  return { ...card, content, components, flags: EPHEMERAL_FLAG }
+}
+
+/** Τι λείπει, σε μία πρόταση (για το «απόψε»). Κενό = δεν λείπει τίποτα. */
 export function missingText(r: RehearsalView): string {
   const s = summarize(r)
   const parts: string[] = []
@@ -187,18 +239,17 @@ export function missingText(r: RehearsalView): string {
   return parts.join(' και ')
 }
 
+/** «Δεν φτάνουμε πια», λίγο πριν την πρόβα. Κενό = τα ηθοποιά είναι (ξανά) αρκετά. */
+export function dropText(r: RehearsalView): string {
+  const { actors, actorsMissing } = summarize(r)
+  if (!actorsMissing) return ''
+  return `⚠️ **Κάποιο άτομο βγήκε και δεν φτάνουμε πια για την αποψινή πρόβα:** ${actors.length} από ${MIN_ACTORS} ηθοποιά. Μπορεί κάποιο άλλο άτομο να έρθει;`
+}
+
 export function lettuceMessage(l: { name: string; url: string; deadline: string }, siteUrl: string) {
   return {
     content: `🥬 **Νέο μαρούλι:** ${l.name}\nΩς ${dayLabel(l.deadline)}. Μόλις το συμπληρώσεις, πάτα «Το συμπλήρωσα» στη Ρόκα.`,
     components: [row(linkButton('Άνοιγμα', l.url), linkButton('Στη Ρόκα', siteUrl))],
-    allowed_mentions: { parse: [] },
-  }
-}
-
-export function minutesMessage(date: string, siteUrl: string) {
-  return {
-    content: `📝 Ανέβηκαν τα πρακτικά της πρόβας **${dayLabel(date)}**.`,
-    components: [row(linkButton('Δες τα στη Ρόκα', siteUrl))],
     allowed_mentions: { parse: [] },
   }
 }
@@ -215,21 +266,28 @@ export function whoAmIMessage(members: { id: string; name: string }[], note?: st
         options: members.slice(0, 25).map((m) => ({ label: m.name, value: m.id })),
       }),
     ],
-    flags: 64,
+    flags: EPHEMERAL_FLAG,
   }
 }
 
-export type Action =
-  | { kind: 'participation'; rehearsalId: string; role: Role | null }
-  | { kind: 'cleaning'; rehearsalId: string; status: 'yes' | 'maybe' | 'no' }
+export type Action = { rehearsalId: string; cardId?: string } & (
+  | { kind: 'declare' }
+  | { kind: 'edit' }
+  | { kind: 'participation'; role: Role | null }
+  | { kind: 'cleaning'; status: 'yes' | 'maybe' | 'no' }
+)
 
-/** Διαβάζει το custom_id ενός κουμπιού. */
+/** Διαβάζει το custom_id ενός κουμπιού: είδος:πρόβα:τιμή:μήνυμα καναλιού. */
 export function parseAction(customId: string): Action | null {
-  const [kind, rehearsalId, value] = customId.split(':')
+  const [kind, rehearsalId, value, card] = customId.split(':')
   if (!rehearsalId || !/^[0-9a-f-]{36}$/i.test(rehearsalId)) return null
+  if (card !== undefined && !/^\d{1,20}$/.test(card)) return null
+  const base = { rehearsalId, ...(card ? { cardId: card } : {}) }
+  if (kind === 'd') return { ...base, kind: 'declare' }
+  if (kind === 'e') return { ...base, kind: 'edit' }
   if (kind === 'p' && (value === 'actor' || value === 'facilitator' || value === 'no'))
-    return { kind: 'participation', rehearsalId, role: value === 'no' ? null : value }
+    return { ...base, kind: 'participation', role: value === 'no' ? null : value }
   if (kind === 'c' && (value === 'yes' || value === 'maybe' || value === 'no'))
-    return { kind: 'cleaning', rehearsalId, status: value }
+    return { ...base, kind: 'cleaning', status: value }
   return null
 }

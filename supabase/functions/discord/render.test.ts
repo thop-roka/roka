@@ -2,9 +2,11 @@ import {
   addDays,
   athensToday,
   dayLabel,
+  dropText,
   missingText,
   orangeMembers,
   parseAction,
+  personalMessage,
   rehearsalMessage,
   rehearsalUrl,
   type RehearsalView,
@@ -34,6 +36,12 @@ const ctx = (orange: string[] = []) => ({
   orange: new Set(orange),
   siteUrl: 'https://thop-roka.github.io/roka/',
 })
+
+const buttons = (m: { components: unknown[] }) =>
+  m.components
+    .flatMap((row) => (row as { components: { custom_id?: string }[] }).components)
+    .map((b) => b.custom_id)
+    .filter(Boolean)
 
 describe('Discord: ημερομηνίες', () => {
   it('ώρα Ελλάδας, εβδομάδα, ετικέτες', () => {
@@ -67,15 +75,7 @@ describe('Discord: μήνυμα πρόβας', () => {
       '🧹 Καθαριότητα 19:30 — 1/2',
     ])
     expect(fields[3].value).toBe('Μέλος 2\nΊσως: Μέλος 3')
-    const ids = m.components.flatMap((row) => (row as { components: { custom_id?: string }[] }).components)
-    expect(ids.map((b) => b.custom_id).filter(Boolean)).toEqual([
-      `p:${R}:actor`,
-      `p:${R}:facilitator`,
-      `p:${R}:no`,
-      `c:${R}:yes`,
-      `c:${R}:maybe`,
-      `c:${R}:no`,
-    ])
+    expect(buttons(m)).toEqual([`d:${R}`])
     expect(missingText(r)).toBe('7 ηθοποιά και 1 άτομο για καθαριότητα')
     expect(m.allowed_mentions).toEqual({ parse: [] })
   })
@@ -95,6 +95,12 @@ describe('Discord: μήνυμα πρόβας', () => {
     expect(missingText(r)).toBe('')
   })
 
+  it('λέει ότι δεν φτάνουμε πια, μόνο κάτω από το όριο', () => {
+    const ids = Array.from({ length: 10 }, (_, i) => `m${i}`)
+    expect(dropText(rehearsal({ participations: yes(ids.slice(0, 9)) }))).toContain('9 από 10 ηθοποιά')
+    expect(dropText(rehearsal({ participations: yes(ids) }))).toBe('')
+  })
+
   it('ακυρωμένη πρόβα: χωρίς κουμπιά', () => {
     const m = rehearsalMessage(rehearsal({ cancelled: true }), ctx())
     expect(m.embeds[0].title).toContain('ακυρώθηκε')
@@ -108,12 +114,53 @@ describe('Discord: μήνυμα πρόβας', () => {
   })
 })
 
+describe('Discord: προσωπικό μήνυμα', () => {
+  const part = [`p:${R}:actor`, `p:${R}:facilitator`, `p:${R}:no`]
+  const clean = [`c:${R}:yes`, `c:${R}:maybe`, `c:${R}:no`]
+
+  it('χωρίς δήλωση: όλα τα κουμπιά', () => {
+    const m = personalMessage(rehearsal(), ctx(), 'm0')
+    expect(m.content).toBe('Δεν έχεις δηλώσει ακόμα.')
+    expect(buttons(m)).toEqual([...part, ...clean])
+    expect(m.flags).toBe(64)
+  })
+
+  it('δήλωσε μόνο για την πρόβα: μένουν τα κουμπιά της καθαριότητας και η «Αλλαγή»', () => {
+    const m = personalMessage(rehearsal({ participations: yes(['m0', 'm1']) }), ctx(), 'm0')
+    expect(m.content).toBe('**Εσύ:** ✅ Έρχεσαι ως ηθοποιό')
+    expect(buttons(m)).toEqual([...clean, `e:${R}:open`])
+  })
+
+  it('τα δήλωσε όλα: μόνο «Αλλαγή», που τα ξαναφέρνει', () => {
+    const r = rehearsal({
+      participations: [{ memberId: 'm0', role: 'actor', status: 'no' }],
+      cleaning: [{ memberId: 'm0', status: 'maybe' }],
+    })
+    expect(personalMessage(r, ctx(), 'm0').content).toBe('**Εσύ:** ❌ Δεν έρχεσαι · 🧹 Καθαριότητα: ίσως')
+    expect(buttons(personalMessage(r, ctx(), 'm0'))).toEqual([`e:${R}:open`])
+    expect(buttons(personalMessage(r, ctx(), 'm0', { editing: true }))).toEqual([...part, ...clean])
+  })
+
+  it('θυμάται την κάρτα του καναλιού, μέσα στο όριο των 100 χαρακτήρων', () => {
+    const ids = buttons(personalMessage(rehearsal(), ctx(), 'm0', { cardId: '1234567890123456789' }))
+    expect(parseAction(ids[1]!)).toEqual({
+      kind: 'participation',
+      rehearsalId: R,
+      role: 'facilitator',
+      cardId: '1234567890123456789',
+    })
+    expect(Math.max(...ids.map((x) => x!.length))).toBeLessThanOrEqual(100)
+  })
+})
+
 describe('Discord: κουμπιά', () => {
   it('διαβάζει μόνο έγκυρα custom_id', () => {
     expect(parseAction(`p:${R}:actor`)).toEqual({ kind: 'participation', rehearsalId: R, role: 'actor' })
     expect(parseAction(`p:${R}:no`)).toEqual({ kind: 'participation', rehearsalId: R, role: null })
     expect(parseAction(`c:${R}:maybe`)).toEqual({ kind: 'cleaning', rehearsalId: R, status: 'maybe' })
+    expect(parseAction(`d:${R}`)).toEqual({ kind: 'declare', rehearsalId: R })
     expect(parseAction(`p:${R}:admin`)).toBeNull()
+    expect(parseAction(`p:${R}:actor:../x`)).toBeNull()
     expect(parseAction('p:not-a-uuid:actor')).toBeNull()
   })
 })

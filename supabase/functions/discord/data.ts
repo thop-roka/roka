@@ -108,13 +108,21 @@ export async function linkDiscord(sb: Db, memberId: string, discordUserId: strin
 
 export async function setParticipation(sb: Db, rehearsalId: string, memberId: string, role: Role | null) {
   if (role === null) {
-    check(
+    const changed = check(
       await sb
         .from('participation')
         .update({ status: 'no', comment: null })
         .eq('rehearsal_id', rehearsalId)
-        .eq('member_id', memberId),
-    )
+        .eq('member_id', memberId)
+        .select('member_id'),
+    ) as unknown[]
+    // Πρώτη δήλωση και είναι «Όχι»: γράφεται, ώστε να μην ξαναρωτάμε.
+    if (!changed.length)
+      check(
+        await sb
+          .from('participation')
+          .insert({ rehearsal_id: rehearsalId, member_id: memberId, role: 'actor', status: 'no' }),
+      )
     return
   }
   check(
@@ -131,13 +139,16 @@ export async function setCleaning(
   status: 'yes' | 'maybe' | 'no',
 ) {
   if (status === 'no') {
-    check(
+    const changed = check(
       await sb
         .from('cleaning')
         .update({ status: 'no', comment: null })
         .eq('rehearsal_id', rehearsalId)
-        .eq('member_id', memberId),
-    )
+        .eq('member_id', memberId)
+        .select('member_id'),
+    ) as unknown[]
+    if (!changed.length)
+      check(await sb.from('cleaning').insert({ rehearsal_id: rehearsalId, member_id: memberId, status }))
     return
   }
   check(await sb.from('cleaning').upsert({ rehearsal_id: rehearsalId, member_id: memberId, status }))

@@ -17,6 +17,7 @@ import type { Member, RehearsalBundle, Role } from '../../domain/types'
 import { DAY_LABEL, dayKeyOf, formatLongDate } from '../../domain/week'
 import { Badge, RailButton, type Tone } from '../../ui/components'
 import { errorMessage, useToast } from '../../ui/toast'
+import { CancelRehearsal } from './CancelRehearsal'
 import { CleaningBox } from './CleaningBox'
 import { Flags } from './FlagEditor'
 import { orangeChecker, pillVariant, type WeekModel } from './model'
@@ -122,10 +123,18 @@ export function RehearsalCard({
 
   const title = `${day ? DAY_LABEL[day] + ' ' : ''}${formatLongDate(rehearsal.date)}`
 
+  const cancelControl = members.get(meId)?.canCancelRehearsals && (
+    <CancelRehearsal rehearsalId={rehearsal.id} cancelled={rehearsal.cancelled} dateLabel={title} />
+  )
+
   if (rehearsal.cancelled) {
     return (
-      <article aria-label={`Πρόβα ${title}`} className="rounded-3xl border border-line bg-white p-4">
-        <p className="m-0 font-semibold text-warn">Η πρόβα ακυρώθηκε.</p>
+      <article
+        aria-label={`Πρόβα ${title}`}
+        className="flex flex-col gap-2 rounded-3xl border border-line bg-white p-4"
+      >
+        <p className="m-0 font-semibold text-warn">Δεν θα γίνει πρόβα αυτή τη μέρα.</p>
+        {cancelControl}
       </article>
     )
   }
@@ -194,6 +203,7 @@ export function RehearsalCard({
       </section>
 
       <CleaningBox bundle={bundle} meId={meId} members={members} variantOf={variantOf} />
+      {cancelControl}
     </article>
   )
 }

@@ -75,6 +75,34 @@ describe('εβδομάδα', () => {
     expect(screen.getByText(/2 άτομα είπαν Ναι και στις δύο/)).toBeInTheDocument()
   })
 
+  it('διαγράφει πρόβα που δεν θα γίνει, με επιβεβαίωση, και την επαναφέρει', async () => {
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: 'Διαγραφή πρόβας' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Διαγραφή' }))
+
+    expect(await screen.findByText('Δεν θα γίνει πρόβα αυτή τη μέρα.')).toBeInTheDocument()
+    expect(screen.queryByText('Ηθοποιά — 9')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Επαναφορά πρόβας' }))
+    expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
+  })
+
+  it('όταν διαγραφεί η Τρίτη, η Πέμπτη δεν έχει πια πορτοκαλί', async () => {
+    const { user } = setup({
+      prepare: (repo) => void repo.setRehearsalCancelled({ rehearsalId: 'r-2027-01-12', cancelled: true }),
+    })
+    await user.click(await screen.findByRole('tab', { name: /Πέμπτη 14\/1/ }))
+    expect(await screen.findByText('Ηθοποιά — 11')).toBeInTheDocument()
+    expect(screen.getByText('Γίνεται ✓')).toBeInTheDocument()
+  })
+
+  it('δεν δείχνει τη διαγραφή πρόβας στα υπόλοιπα άτομα', async () => {
+    setup({ member: 'm-1' })
+    expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Διαγραφή πρόβας' })).not.toBeInTheDocument()
+  })
+
   it('δείχνει το «μόνο μία μέρα» μόνο στην εξεταστική', async () => {
     setup()
     expect(await screen.findByLabelText('Θα έρθω σε μία από τις δύο που δήλωσα')).not.toBeChecked()

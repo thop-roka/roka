@@ -37,6 +37,7 @@ export function demoSeed(today: Date): MemoryState {
     name,
     phone: i % 2 === 0 ? `+3069000000${String(i + 1).padStart(2, '0')}` : null,
     isCoordinator: name === 'Ζωή',
+    canCancelRehearsals: name === 'Ζωή',
     active: true,
   }))
   const id = (name: string) => s.members.find((m) => m.name === name)!.id

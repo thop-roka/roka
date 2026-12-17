@@ -9,15 +9,24 @@
  * DISCORD_CHANNEL_ID, ROKA_CRON_SECRET, ROKA_SITE_URL. Δες docs/DISCORD.md.
  */
 import * as data from './data.ts'
-import { EPHEMERAL, followUp, json, postMessage, RESPONSE, sameSecret, verifyDiscord } from './discord.ts'
+import {
+  editMessage,
+  EPHEMERAL,
+  followUp,
+  json,
+  postMessage,
+  RESPONSE,
+  sameSecret,
+  verifyDiscord,
+} from './discord.ts'
 import {
   addDays,
   athensToday,
-  dayLabel,
+  dropText,
   lettuceMessage,
-  minutesMessage,
   missingText,
   parseAction,
+  personalMessage,
   rehearsalMessage,
   type RehearsalView,
   weekStart,
@@ -73,7 +82,7 @@ interface Interaction {
   data?: { name?: string; custom_id?: string; values?: string[] }
   member?: { user: { id: string } }
   user?: { id: string }
-  message?: { content?: string }
+  message?: { id?: string; flags?: number }
 }
 
 const ephemeral = (content: string) => ({ type: RESPONSE.message, data: { content, flags: EPHEMERAL } })
@@ -88,7 +97,7 @@ async function interaction(i: Interaction) {
   if (i.type === 2) {
     if (i.data?.name === 'είμαι')
       return { type: RESPONSE.message, data: whoAmIMessage(await data.members(sb)) }
-    if (i.data?.name === 'πρόβες') return upcoming(sb, i)
+    if (i.data?.name === 'πρόβες') return upcoming(sb, i, userId)
     return ephemeral('Άγνωστη εντολή.')
   }
 
@@ -124,7 +133,7 @@ async function interaction(i: Interaction) {
     try {
       if (action.kind === 'participation')
         await data.setParticipation(sb, action.rehearsalId, me.id, action.role)
-      else await data.setCleaning(sb, action.rehearsalId, me.id, action.status)
+      if (action.kind === 'cleaning') await data.setCleaning(sb, action.rehearsalId, me.id, action.status)
     } catch (e) {
       if (String(e).includes('facilitation_full'))
         return ephemeral('Η εμψύχωση αυτής της πρόβας έχει ήδη 2 άτομα. Μπορείς να έρθεις ως ηθοποιό.')
@@ -135,28 +144,24 @@ async function interaction(i: Interaction) {
     if (!date) return ephemeral('Η πρόβα δεν υπάρχει πια.')
     const { rehearsals, orange } = await data.week(sb, date)
     const r = rehearsals.find((x) => x.id === action.rehearsalId)!
-    const message = rehearsalMessage(r, await context(sb, orange), i.message?.content || undefined)
+    const ctx = await context(sb, orange)
 
-    // Ιδιωτική επιβεβαίωση μόνο σε όποιον πάτησε.
-    later(() =>
-      followUp(i.application_id, i.token, { content: confirmation(action, date), flags: EPHEMERAL }),
-    )
-    return { type: RESPONSE.update, data: message }
+    // Το κουμπί ήταν σε ιδιωτικό μήνυμα; Αν όχι, το πάτησαν στην κάρτα του καναλιού.
+    const isPrivate = ((i.message?.flags ?? 0) & EPHEMERAL) !== 0
+    const cardId = isPrivate ? action.cardId : i.message?.id
+    if (cardId && (action.kind === 'participation' || action.kind === 'cleaning')) {
+      const { embeds, components } = rehearsalMessage(r, ctx)
+      later(() =>
+        editMessage(env('DISCORD_CHANNEL_ID'), env('DISCORD_BOT_TOKEN'), cardId, { embeds, components }),
+      )
+    }
+    return {
+      type: isPrivate ? RESPONSE.update : RESPONSE.message,
+      data: personalMessage(r, ctx, me.id, { editing: action.kind === 'edit', cardId }),
+    }
   }
 
   return ephemeral('Άγνωστο αίτημα.')
-}
-
-function confirmation(action: NonNullable<ReturnType<typeof parseAction>>, date: string): string {
-  const day = dayLabel(date)
-  if (action.kind === 'participation') {
-    if (action.role === 'actor') return `✅ ${day}: έρχεσαι ως ηθοποιό.`
-    if (action.role === 'facilitator') return `✅ ${day}: έρχεσαι για εμψύχωση.`
-    return `✅ ${day}: δεν έρχεσαι.`
-  }
-  if (action.status === 'yes') return `✅ ${day}: καθαριότητα, ναι.`
-  if (action.status === 'maybe') return `✅ ${day}: καθαριότητα, ίσως.`
-  return `✅ ${day}: όχι καθαριότητα.`
 }
 
 async function context(sb: data.Db, orange: Set<string>) {
@@ -164,8 +169,14 @@ async function context(sb: data.Db, orange: Set<string>) {
   return { names, orange, siteUrl: SITE_URL() }
 }
 
-/** /πρόβες: οι επόμενες πρόβες, ιδιωτικά, με κουμπιά. */
-async function upcoming(sb: data.Db, i: Interaction) {
+/** /πρόβες: οι επόμενες πρόβες, ιδιωτικά, με κουμπιά για ό,τι δεν έχει δηλώσει το άτομο. */
+async function upcoming(sb: data.Db, i: Interaction, userId: string) {
+  const me = await data.memberByDiscord(sb, userId)
+  if (!me)
+    return {
+      type: RESPONSE.message,
+      data: whoAmIMessage(await data.members(sb), 'Πρώτα πες μου ποιο άτομο είσαι. Μετά ξαναγράψε /πρόβες.'),
+    }
   const today = athensToday()
   let { rehearsals, orange } = await data.week(sb, today)
   let next = rehearsals.filter((r) => r.date >= today && !r.cancelled)
@@ -175,7 +186,7 @@ async function upcoming(sb: data.Db, i: Interaction) {
   }
   if (next.length === 0) return ephemeral('Δεν υπάρχουν προγραμματισμένες πρόβες.')
   const ctx = await context(sb, orange)
-  const [first, ...rest] = next.map((r) => ({ ...rehearsalMessage(r, ctx), flags: EPHEMERAL }))
+  const [first, ...rest] = next.map((r) => personalMessage(r, ctx, me.id))
   for (const m of rest) later(() => followUp(i.application_id, i.token, m))
   return { type: RESPONSE.message, data: first }
 }
@@ -199,41 +210,47 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
   const sb = data.db()
   const today = athensToday()
 
+  // Σάββατο: οι πρόβες της επόμενης εβδομάδας.
   if (kind === 'week') {
-    const { rehearsals, orange } = await data.week(sb, today)
-    const list = active(rehearsals).filter((r) => r.date >= today)
+    const monday = addDays(weekStart(today), 7)
+    const { rehearsals, orange } = await data.week(sb, monday)
+    const list = active(rehearsals)
     if (!list.length) return false
     const ctx = await context(sb, orange)
-    return send(sb, 'week', weekStart(today), [
-      { content: '📅 **Οι πρόβες της εβδομάδας.** Δήλωσε με τα κουμπιά (ή στη Ρόκα).' },
+    return send(sb, 'week', monday, [
+      { content: '📅 **Οι πρόβες της επόμενης εβδομάδας.** Πάτα «Δήλωσε» (ή μπες στη Ρόκα).' },
       ...list.map((r) => rehearsalMessage(r, ctx)),
     ])
   }
 
-  if (kind === 'today' || kind === 'tomorrow') {
-    const date = kind === 'today' ? today : addDays(today, 1)
-    const { rehearsals, orange } = await data.week(sb, date)
-    const r = active(rehearsals).find((x) => x.date === date)
+  // Το πρωί της πρόβας.
+  if (kind === 'today') {
+    const { rehearsals, orange } = await data.week(sb, today)
+    const r = active(rehearsals).find((x) => x.date === today)
     if (!r) return false
     const missing = missingText(r)
-    if (kind === 'tomorrow' && !missing) return false
-    const intro =
-      kind === 'today'
-        ? `🎭 **Απόψε πρόβα!**${missing ? ` Λείπουν ακόμα ${missing}.` : ''}`
-        : `⚠️ **Αύριο πρόβα και λείπουν ${missing}.** Μπορείς;`
+    const intro = `🎭 **Απόψε πρόβα!**${missing ? ` Λείπουν ακόμα ${missing}.` : ''}`
     return send(sb, kind, r.id, [rehearsalMessage(r, await context(sb, orange), intro)])
+  }
+
+  // Λίγο πριν την πρόβα έπεσαν τα ηθοποιά κάτω από το όριο. Κάθε φορά που συμβαίνει, όχι μία φορά.
+  if (kind === 'drop' && ref) {
+    const { rehearsals, orange } = await data.week(sb, today)
+    const r = active(rehearsals).find((x) => x.id === ref)
+    const text = r && dropText(r)
+    if (!r || !text) return false
+    await postMessage(
+      env('DISCORD_CHANNEL_ID'),
+      env('DISCORD_BOT_TOKEN'),
+      rehearsalMessage(r, await context(sb, orange), text),
+    )
+    return true
   }
 
   if (kind === 'lettuce' && ref) {
     const l = await data.lettuce(sb, ref)
     if (!l || l.archived) return false
     return send(sb, 'lettuce', ref, [lettuceMessage(l, SITE_URL())])
-  }
-
-  if (kind === 'minutes' && ref) {
-    const date = await data.rehearsalDate(sb, ref)
-    if (!date) return false
-    return send(sb, 'minutes', ref, [minutesMessage(date, SITE_URL())])
   }
 
   return false

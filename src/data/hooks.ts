@@ -84,6 +84,11 @@ function useRepoMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult
   })
 }
 
+export function useSetRehearsalCancelled() {
+  const repo = useRepository()
+  return useRepoMutation((i: { rehearsalId: string; cancelled: boolean }) => repo.setRehearsalCancelled(i))
+}
+
 export function useSetParticipation() {
   const repo = useRepository()
   return useRepoMutation((i: { rehearsalId: string; memberId: string; role: Role | null }) =>

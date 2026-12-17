@@ -51,6 +51,10 @@ export interface Repository {
   /** Μαζικό «Ναι» ως ηθοποιό. Επιστρέφει πόσες πρόβες άλλαξαν. */
   bulkParticipation(input: { memberId: string; rehearsalIds: string[] }): Promise<number>
 
+  // ---- πρόβες που δεν θα γίνουν
+  /** Οι δηλώσεις κρατιούνται, ώστε η επαναφορά να τις ξαναφέρνει. */
+  setRehearsalCancelled(input: { rehearsalId: string; cancelled: boolean }): Promise<void>
+
   // ---- σημαιάκια
   addRehearsalTag(input: { rehearsalId: string; label: string; memberId: string }): Promise<void>
   removeRehearsalTag(input: { rehearsalId: string; tagId: string }): Promise<void>

@@ -45,6 +45,16 @@ export async function postMessage(channelId: string, token: string, message: unk
   if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`)
 }
 
+/** Αλλάζει ένα μήνυμα του bot (η κάρτα της πρόβας μετά από δήλωση). Ό,τι δεν δίνεται μένει όπως ήταν. */
+export async function editMessage(channelId: string, token: string, messageId: string, message: unknown) {
+  const res = await fetch(`${API}/channels/${channelId}/messages/${messageId}`, {
+    method: 'PATCH',
+    headers: { authorization: `Bot ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(message),
+  })
+  if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`)
+}
+
 /** Δεύτερο μήνυμα σε απάντηση εντολής (π.χ. η δεύτερη πρόβα στο /πρόβες). */
 export async function followUp(applicationId: string, interactionToken: string, message: unknown) {
   const res = await fetch(`${API}/webhooks/${applicationId}/${interactionToken}`, {

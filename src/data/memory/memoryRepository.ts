@@ -131,6 +131,12 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
       return state.changes.filter((c) => c.at >= from && c.at < end).sort((a, b) => b.at.localeCompare(a.at))
     },
 
+    async setRehearsalCancelled({ rehearsalId, cancelled }) {
+      guard()
+      state.rehearsals = state.rehearsals.map((r) => (r.id === rehearsalId ? { ...r, cancelled } : r))
+      notify()
+    },
+
     async setParticipation({ rehearsalId, memberId, role }) {
       guard()
       const existing = participationOf(rehearsalId, memberId)

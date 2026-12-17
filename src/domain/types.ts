@@ -8,6 +8,8 @@ export interface Member {
   name: string
   phone: string | null
   isCoordinator: boolean
+  /** Μπορεί να διαγράψει μια πρόβα που δεν θα γίνει (και να την επαναφέρει). */
+  canCancelRehearsals: boolean
   active: boolean
 }
 
