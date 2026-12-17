@@ -85,6 +85,7 @@ export function NamePill({
   onClick,
   label,
   compact = false,
+  maybe = false,
 }: {
   name: string
   variant: PillVariant
@@ -94,6 +95,8 @@ export function NamePill({
   label: string
   /** Μικρότερο, για μεγάλες λίστες (π.χ. ηθοποιά). */
   compact?: boolean
+  /** «Ίσως»: διακεκομμένο περίγραμμα και μικρό «ίσως» μέσα στο όνομα. */
+  maybe?: boolean
 }) {
   const interactive = !!onClick
   return (
@@ -108,9 +111,11 @@ export function NamePill({
           ? 'min-h-6 gap-1 px-2 py-0 text-[13px] leading-tight'
           : 'min-h-9 gap-1.5 px-3 py-1 text-[15px]',
         pillClass[variant],
+        maybe && 'border-dashed bg-transparent',
       )}
     >
       {name}
+      {maybe && <span className="text-[11px] font-semibold opacity-70">ίσως</span>}
       {hasComment && <InfoIcon />}
       {canAddComment && <CommentPlusIcon />}
     </button>

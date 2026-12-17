@@ -16,6 +16,8 @@ export interface NameEntry {
   comment: string | null
   /** Σχόλιο του ίδιου ατόμου από άλλη ενότητα (π.χ. από τα ηθοποιά), μόνο για ανάγνωση. */
   otherComment?: { label: string; text: string }
+  /** Είπε «Ίσως» (καθαριότητα). */
+  maybe?: boolean
 }
 
 export function NameGroup({
@@ -92,14 +94,15 @@ export function NameGroup({
                 canAddComment={isMe && !e.comment}
                 onClick={() => clickName(e)}
                 compact={compact}
+                maybe={e.maybe}
                 label={
                   isMe
                     ? e.comment
                       ? 'Άλλαξε το σχόλιό σου'
                       : 'Γράψε σχόλιο'
                     : anyComment
-                      ? `Σχόλιο από ${name}`
-                      : `${name}: κλήση ή μήνυμα`
+                      ? `Σχόλιο από ${name}${e.maybe ? ' (ίσως)' : ''}`
+                      : `${name}${e.maybe ? ' (ίσως)' : ''}: κλήση ή μήνυμα`
                 }
               />
             )

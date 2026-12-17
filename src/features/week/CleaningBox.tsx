@@ -34,7 +34,12 @@ export function CleaningBox({
   const entries = (status: CleaningStatus) =>
     bundle.cleaning
       .filter((c) => c.status === status)
-      .map((c) => ({ memberId: c.memberId, comment: c.comment, otherComment: otherComment(c.memberId) }))
+      .map((c) => ({
+        memberId: c.memberId,
+        comment: c.comment,
+        otherComment: otherComment(c.memberId),
+        maybe: c.status === 'maybe',
+      }))
 
   function set(status: CleaningStatus) {
     setCleaning.mutate(
@@ -66,10 +71,7 @@ export function CleaningBox({
         <NameGroup
           kind="cleaning"
           rehearsalId={rehearsal.id}
-          rows={[
-            { label: 'Ναι:', entries: entries('yes') },
-            { label: 'Ίσως:', entries: entries('maybe') },
-          ]}
+          rows={[{ entries: [...entries('yes'), ...entries('maybe')] }]}
           meId={meId}
           members={members}
           variantOf={variantOf}
