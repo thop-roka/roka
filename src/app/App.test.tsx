@@ -13,11 +13,19 @@ import { App } from './App'
 const MONDAY = new Date(2027, 0, 11, 12)
 const ZOI = 'm-6' // Ζωή: δεν έχει δηλώσει την Τρίτη, «Ίσως» στην καθαριότητα με σχόλιο
 
-function setup({ member = ZOI as string | null, signedIn = true, today = MONDAY } = {}) {
+type Repo = ReturnType<typeof createMemoryRepository>
+
+function setup({
+  member = ZOI as string | null,
+  signedIn = true,
+  today = MONDAY,
+  prepare = undefined as ((repo: Repo) => void) | undefined,
+} = {}) {
   localStorage.clear()
   window.location.hash = ''
   setStoredMember(member)
   const repository = createMemoryRepository({ today, signedIn })
+  prepare?.(repository)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<App repository={repository} today={today} queryClient={queryClient} />)
   return { repository, user: userEvent.setup() }
@@ -183,6 +191,50 @@ describe('πρακτικά', () => {
     expect(await screen.findByText('Τα πρακτικά ανέβηκαν. Ευχαριστούμε!')).toBeInTheDocument()
     const uploaded = repository.state.minutes.filter((m) => m.rehearsalId === 'r-2027-01-12')
     expect(uploaded.map((m) => m.text)).toEqual(['Κύκλος', null])
+  })
+})
+
+describe('ο Δημήτρης ρωτά για τα πρακτικά', () => {
+  // Η προηγούμενη πρόβα είναι η Πέμπτη 7/1· της δίνουμε πρακτικά, και ο Ερμής είχε έρθει.
+  const withMinutes = (repo: Repo) => {
+    const thu = repo.state.rehearsals.find((r) => r.date === '2027-01-07')!
+    repo.state.minutes.push({
+      id: 'p-test',
+      rehearsalId: thu.id,
+      url: 'demo-minutes.svg',
+      text: null,
+      uploadedBy: null,
+      createdAt: '2027-01-07T22:00:00Z',
+    })
+    repo.state.participations.push({
+      rehearsalId: thu.id,
+      memberId: 'm-5',
+      role: 'actor',
+      status: 'yes',
+      comment: null,
+      updatedAt: '2027-01-07T10:00:00Z',
+    })
+  }
+
+  it('ρωτά όποιον έλειπε και ανοίγει τα πρακτικά εκείνης της πρόβας', async () => {
+    const { user } = setup({ prepare: withMinutes })
+    const bubble = await screen.findByRole('status', { name: 'Πρακτικά' })
+    expect(within(bubble).getByText('Έχεις διαβάσει τα πρακτικά;')).toBeInTheDocument()
+    await user.click(within(bubble).getByRole('button', { name: 'Δες τα' }))
+    expect(await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: 'Πρακτικά' })).not.toBeInTheDocument()
+  })
+
+  it('δεν ρωτά όποιον ήταν στην πρόβα', async () => {
+    setup({ member: 'm-5', prepare: withMinutes })
+    expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
+    expect(screen.queryByText('Έχεις διαβάσει τα πρακτικά;')).not.toBeInTheDocument()
+  })
+
+  it('δεν ρωτά αν δεν έχουν ανέβει πρακτικά', async () => {
+    setup()
+    expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
+    expect(screen.queryByText('Έχεις διαβάσει τα πρακτικά;')).not.toBeInTheDocument()
   })
 })
 

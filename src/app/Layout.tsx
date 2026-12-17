@@ -12,6 +12,7 @@ import { INITIAL_THEME, type Theme } from '../domain/theme'
 import { genitive } from '../domain/greek'
 import { LefterisBubble } from '../features/lettuces/LefterisBubble'
 import { LettuceSheet, pendingCount } from '../features/lettuces/LettuceSheet'
+import { DimitrisBubble } from '../features/minutes/DimitrisBubble'
 import { MinutesDrawer } from '../features/minutes/MinutesDrawer'
 import { OpenMinutesProvider } from '../features/minutes/openMinutes'
 import { ThemeEditor } from '../features/theme/ThemeEditor'
@@ -131,6 +132,7 @@ export function Layout({
       {themeDraft && <div className="h-[58dvh]" aria-hidden="true" />}
 
       <LefterisBubble meId={meId} onOpen={() => setLettucesOpen(true)} />
+      <DimitrisBubble meId={meId} onOpen={openMinutes} />
       {themeDraft && (
         <ThemeEditor
           draft={themeDraft}
