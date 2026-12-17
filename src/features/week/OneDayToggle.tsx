@@ -27,7 +27,8 @@ export function OneDayToggle({
       className={
         compact
           ? 'flex min-h-10 items-center gap-2 text-sm font-semibold text-ink-2'
-          : 'flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-white px-3.5 text-[15px] font-semibold'
+          : // Σε μία σειρά: τα γράμματα μικραίνουν λίγο στα στενά κινητά αντί να σπάσει η πρόταση.
+            'flex min-h-12 items-center gap-2.5 rounded-2xl border border-line bg-white px-3 text-[min(15px,3.6vw)] font-semibold whitespace-nowrap'
       }
     >
       <input
