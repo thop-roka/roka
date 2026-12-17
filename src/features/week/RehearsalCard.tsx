@@ -2,6 +2,7 @@
  * Η κάρτα μιας πρόβας: σημαιάκια, Εμψύχωση, Ηθοποιά (με το σύνολο), Καθαριότητα.
  * Δεξιά σε κάθε ενότητα, ένα στρογγυλό βέλος: «μπαίνω εδώ». Πατημένο ξανά → «Όχι».
  */
+import { useState } from 'react'
 import { useSetParticipation } from '../../data/hooks'
 import {
   actorsSummary,
@@ -24,6 +25,47 @@ export function actorsBadge(s: ActorsSummary): { tone: Tone; text: string } {
   if (s.level === 'ok') return { tone: 'ok', text: `${s.count} ηθοποιά ✓` }
   if (s.level === 'maybe') return { tone: 'maybe', text: `${s.count} με τους πορτοκαλί` }
   return { tone: 'warn', text: missingText(s.missing) }
+}
+
+/** Κουμπί που ανοίγει όσα άτομα δεν έχουν πει Ναι σε αυτή την πρόβα· πατάς όνομα → κλήση/μήνυμα. */
+function NotYes({
+  bundle,
+  meId,
+  members,
+}: {
+  bundle: RehearsalBundle
+  meId: string
+  members: Map<string, Member>
+}) {
+  const [open, setOpen] = useState(false)
+  const said = new Set(bundle.participations.filter((p) => p.status === 'yes').map((p) => p.memberId))
+  const rest = [...members.values()]
+    .filter((m) => m.active && m.id !== meId && !said.has(m.id))
+    .sort((a, b) => a.name.localeCompare(b.name, 'el'))
+  if (rest.length === 0) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="self-start text-[13px] font-bold text-ink-2 underline decoration-dotted"
+      >
+        {open ? 'Κρύψε' : 'Δες'} όσα δεν έχουν πει Ναι ({rest.length})
+      </button>
+      {open && (
+        <NameGroup
+          kind="participation"
+          rehearsalId={bundle.rehearsal.id}
+          rows={[{ entries: rest.map((m) => ({ memberId: m.id, comment: null })) }]}
+          meId={meId}
+          members={members}
+          variantOf={() => 'normal'}
+          compact
+        />
+      )}
+    </div>
+  )
 }
 
 export function RehearsalCard({
@@ -68,9 +110,8 @@ export function RehearsalCard({
 
   if (rehearsal.cancelled) {
     return (
-      <article className="rounded-3xl border border-line bg-white p-4">
-        <h2 className="m-0 text-lg font-extrabold">{title}</h2>
-        <p className="mt-2 font-semibold text-warn">Η πρόβα ακυρώθηκε.</p>
+      <article aria-label={`Πρόβα ${title}`} className="rounded-3xl border border-line bg-white p-4">
+        <p className="m-0 font-semibold text-warn">Η πρόβα ακυρώθηκε.</p>
       </article>
     )
   }
@@ -80,11 +121,9 @@ export function RehearsalCard({
       aria-label={`Πρόβα ${title}`}
       className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-4 shadow-sm"
     >
-      <h2 className="m-0 text-lg font-extrabold">{title}</h2>
-
       <Flags rehearsalId={rehearsal.id} tags={bundle.tags} canEdit={myRole === 'facilitator'} meId={meId} />
 
-      <section className="grid grid-cols-[1fr_auto] gap-3 border-t border-line-2 pt-3">
+      <section className="grid grid-cols-[1fr_auto] gap-3 border-t border-line-2 pt-3 first:border-t-0 first:pt-0">
         <div className="flex flex-col gap-2">
           <h3 className="m-0 text-[15px] font-extrabold">Εμψύχωση</h3>
           <NameGroup
@@ -112,7 +151,7 @@ export function RehearsalCard({
         />
       </section>
 
-      <section className="grid grid-cols-[1fr_auto] gap-3 border-t border-line-2 pt-3">
+      <section className="grid grid-cols-[1fr_auto] gap-3 border-t border-line-2 pt-3 first:border-t-0 first:pt-0">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="m-0 text-[15px] font-extrabold">Ηθοποιά — {actors.count}</h3>
@@ -125,6 +164,7 @@ export function RehearsalCard({
             meId={meId}
             members={members}
             variantOf={variantOf}
+            compact
             after={
               actorEntries.length === 0 && <span className="text-sm text-muted">Κανένα άτομο ακόμα</span>
             }
@@ -135,6 +175,7 @@ export function RehearsalCard({
               πορτοκαλί: είπε Ναι και στις δύο, αλλά θα έρθει μόνο στη μία
             </p>
           )}
+          <NotYes bundle={bundle} meId={meId} members={members} />
         </div>
         <RailButton
           joined={myRole === 'actor'}

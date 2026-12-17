@@ -1,6 +1,6 @@
 /**
  * Το πλαίσιο κάθε οθόνης:
- * πάνω αριστερά τα πρακτικά, στη μέση «Ρόκα» και το όνομα, πάνω δεξιά τα μαρούλια.
+ * πάνω αριστερά τα πρακτικά, στη μέση «Ρόκα», πάνω δεξιά τα μαρούλια. Το όνομα είναι κάτω, στο footer.
  * Από κάτω η επιλογή Εβδομάδα / Μήνας / Ιστορικό.
  */
 import clsx from 'clsx'
@@ -55,17 +55,6 @@ export function Layout({
   return (
     // Φαρδιά περιθώρια γύρω γύρω: χώρος για γραφιστικά και πιο «ανάλαφρη» σελίδα.
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),28px)]">
-      {/* Το όνομα πάνω αριστερά, μικρό, για να μην πιάνει χώρο κάτω από το logo. */}
-      <div className="flex pb-1">
-        <button
-          type="button"
-          onClick={onSwitchMember}
-          aria-label={`Είσαι ${me?.name ?? ''}. Αλλαγή ατόμου`}
-          className="max-w-[60%] truncate text-[13px] font-semibold text-ink-2 underline decoration-dotted"
-        >
-          {me?.name ?? '…'}
-        </button>
-      </div>
       <header className="flex items-center gap-2.5 pb-4">
         <RoundIconButton
           aria-label={`Τα πρακτικά του ${genitive(config.minutesOwner)}`}
@@ -115,7 +104,16 @@ export function Layout({
         <OpenMinutesProvider open={openMinutes}>{children}</OpenMinutesProvider>
       </main>
 
-      <footer className="flex justify-center gap-4 pt-8">
+      <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-8">
+        {/* Το όνομα κάτω, για να μην πιάνει χώρο στην κεφαλίδα. */}
+        <button
+          type="button"
+          onClick={onSwitchMember}
+          aria-label={`Είσαι ${me?.name ?? ''}. Αλλαγή ατόμου`}
+          className="max-w-[60%] truncate text-[13px] font-semibold text-muted underline"
+        >
+          {me?.name ?? '…'} · αλλαγή
+        </button>
         <a href={publicUrl('guide/index.html')} className="text-[13px] font-semibold text-muted underline">
           Οδηγός χρήσης
         </a>

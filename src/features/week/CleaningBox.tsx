@@ -25,10 +25,16 @@ export function CleaningBox({
   const mine = cleaningOf(bundle, meId)
   const summary = cleaningSummary(bundle)
 
+  // Αν κάποιο άτομο άφησε σχόλιο στην εμψύχωση/στα ηθοποιά, φαίνεται και εδώ.
+  const otherComment = (memberId: string) => {
+    const p = bundle.participations.find((x) => x.memberId === memberId && x.status === 'yes' && x.comment)
+    if (!p?.comment) return undefined
+    return { label: p.role === 'facilitator' ? 'Στην εμψύχωση' : 'Στα ηθοποιά', text: p.comment }
+  }
   const entries = (status: CleaningStatus) =>
     bundle.cleaning
       .filter((c) => c.status === status)
-      .map((c) => ({ memberId: c.memberId, comment: c.comment }))
+      .map((c) => ({ memberId: c.memberId, comment: c.comment, otherComment: otherComment(c.memberId) }))
 
   function set(status: CleaningStatus) {
     setCleaning.mutate(

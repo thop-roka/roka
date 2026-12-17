@@ -3,6 +3,7 @@
  * - Πατάς το δικό σου όνομα → γράφεις/αλλάζεις σχόλιο.
  * - Πατάς άλλο όνομα → βλέπεις το σχόλιό του (αν έχει, φαίνεται το (i)) και κουμπιά κλήσης/μηνύματος.
  */
+import clsx from 'clsx'
 import { useState } from 'react'
 import { useSetComment } from '../../data/hooks'
 import type { Member } from '../../domain/types'
@@ -13,6 +14,8 @@ import { errorMessage, useToast } from '../../ui/toast'
 export interface NameEntry {
   memberId: string
   comment: string | null
+  /** Σχόλιο του ίδιου ατόμου από άλλη ενότητα (π.χ. από τα ηθοποιά), μόνο για ανάγνωση. */
+  otherComment?: { label: string; text: string }
 }
 
 export function NameGroup({
@@ -23,6 +26,7 @@ export function NameGroup({
   members,
   variantOf,
   after,
+  compact = false,
 }: {
   kind: 'participation' | 'cleaning'
   rehearsalId: string
@@ -32,6 +36,8 @@ export function NameGroup({
   variantOf: (memberId: string) => PillVariant
   /** Κάτι που μπαίνει μετά τα ονόματα της πρώτης σειράς (π.χ. «ελεύθερη θέση»). */
   after?: React.ReactNode
+  /** Μικρότερα ονόματα, σαν λίστα. */
+  compact?: boolean
 }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
@@ -66,27 +72,32 @@ export function NameGroup({
   return (
     <div className="flex flex-col gap-2.5">
       {rows.map((row, i) => (
-        <div key={row.label ?? i} className="flex flex-wrap items-center gap-1.5">
+        <div
+          key={row.label ?? i}
+          className={clsx('flex flex-wrap items-center', compact ? 'gap-1' : 'gap-1.5')}
+        >
           {row.label && row.entries.length > 0 && (
             <span className="text-[13px] font-bold text-ink-2">{row.label}</span>
           )}
           {row.entries.map((e) => {
             const isMe = e.memberId === meId
             const name = nameOf(e.memberId)
+            const anyComment = !!e.comment || !!e.otherComment
             return (
               <NamePill
                 key={e.memberId}
                 name={isMe ? `${name} (εσύ)` : name}
                 variant={variantOf(e.memberId)}
-                hasComment={!!e.comment}
+                hasComment={isMe ? !!e.comment : anyComment}
                 canAddComment={isMe && !e.comment}
                 onClick={() => clickName(e)}
+                compact={compact}
                 label={
                   isMe
                     ? e.comment
                       ? 'Άλλαξε το σχόλιό σου'
                       : 'Γράψε σχόλιο'
-                    : e.comment
+                    : anyComment
                       ? `Σχόλιο από ${name}`
                       : `${name}: κλήση ή μήνυμα`
                 }
@@ -104,6 +115,11 @@ export function NameGroup({
               <b>{openMember.name}</b>
               {open.comment ? `: ${open.comment}` : ''}
             </span>
+            {open.otherComment && (
+              <span>
+                <span className="text-ink-2">{open.otherComment.label}:</span> {open.otherComment.text}
+              </span>
+            )}
             {openMember.phone && <ContactLinks phone={openMember.phone} />}
           </div>
           <button

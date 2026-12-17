@@ -84,6 +84,7 @@ export function NamePill({
   canAddComment,
   onClick,
   label,
+  compact = false,
 }: {
   name: string
   variant: PillVariant
@@ -91,6 +92,8 @@ export function NamePill({
   canAddComment: boolean
   onClick?: () => void
   label: string
+  /** Μικρότερο, για μεγάλες λίστες (π.χ. ηθοποιά). */
+  compact?: boolean
 }) {
   const interactive = !!onClick
   return (
@@ -100,7 +103,10 @@ export function NamePill({
       disabled={!interactive}
       aria-label={label}
       className={clsx(
-        'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-[15px]',
+        'inline-flex items-center rounded-full border',
+        compact
+          ? 'min-h-6 gap-1 px-2 py-0 text-[13px] leading-tight'
+          : 'min-h-9 gap-1.5 px-3 py-1 text-[15px]',
         pillClass[variant],
       )}
     >
