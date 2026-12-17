@@ -1,16 +1,19 @@
 /**
  * Προβολή μιας σελίδας πρακτικών σε όλη την οθόνη.
- * Σύρσιμο αριστερά/δεξιά για την επόμενη/προηγούμενη σελίδα, διπλό πάτημα ή κουμπί για μεγέθυνση,
- * και μετά μετακίνηση με το δάχτυλο. Το «τσίμπημα» του κινητού δουλεύει επίσης.
+ * Σύρσιμο αριστερά/δεξιά για την επόμενη/προηγούμενη σελίδα. Μεγέθυνση με δύο δάχτυλα, διπλό πάτημα
+ * ή κουμπί, και μετά μετακίνηση με το δάχτυλο. Τη μεγέθυνση την κάνουμε εμείς και όχι ο browser,
+ * ώστε να μεγαλώνει μόνο η εικόνα και να μένουν στη θέση τους τα κουμπιά.
  */
 import * as Dialog from '@radix-ui/react-dialog'
 import clsx from 'clsx'
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import type { MinutesPhoto } from '../../domain/types'
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
+import { clampView, distance, FIT, middle, zoomAt, type Point, type View } from './zoom'
 
 const ZOOM = 2.5
 const SWIPE_PX = 50
+const TAP_PX = 10
 const DOUBLE_TAP_MS = 300
 
 export function PhotoViewer({
@@ -30,61 +33,90 @@ export function PhotoViewer({
   const open = index !== null && photos.length > 0
   const i = Math.min(index ?? 0, Math.max(photos.length - 1, 0))
   const photo = photos[i]
-  const [zoomed, setZoomed] = useState(false)
-  const scroller = useRef<HTMLDivElement>(null)
-  // Πού πατήθηκε η εικόνα (0–1), για να μεγεθύνει εκεί.
-  const focus = useRef({ x: 0.5, y: 0.5 })
-  const pointer = useRef<{ x: number; y: number } | null>(null)
+  const [view, setView] = useState<View>(FIT)
+  const zoomed = view.scale > 1
+  const stage = useRef<HTMLDivElement>(null)
+  const image = useRef<HTMLImageElement>(null)
+  /** Τα δάχτυλα που ακουμπούν τώρα την εικόνα. */
+  const fingers = useRef(new Map<number, Point>())
+  /** Πού ξεκίνησε η κίνηση. `null` αν έγινε με δύο δάχτυλα: δεν μετρά για σύρσιμο ή πάτημα. */
+  const start = useRef<Point | null>(null)
   const lastTap = useRef(0)
-
-  useLayoutEffect(() => {
-    const el = scroller.current
-    if (!el || !zoomed) return
-    el.scrollLeft = focus.current.x * el.scrollWidth - el.clientWidth / 2
-    el.scrollTop = focus.current.y * el.scrollHeight - el.clientHeight / 2
-  }, [zoomed, i])
 
   function go(next: number) {
     if (next < 0 || next >= photos.length) return
-    setZoomed(false)
+    setView(FIT)
     onIndexChange(next)
   }
 
-  function toggleZoom(at?: { x: number; y: number }) {
-    focus.current = at ?? { x: 0.5, y: 0.5 }
-    setZoomed((z) => !z)
+  function change(update: (v: View) => View) {
+    const box = stage.current
+    const img = image.current
+    if (!box || !img) return
+    const imageSize = { width: img.offsetWidth, height: img.offsetHeight }
+    const stageSize = { width: box.clientWidth, height: box.clientHeight }
+    setView((v) => clampView(update(v), imageSize, stageSize))
   }
 
-  function onPointerDown(e: PointerEvent) {
-    pointer.current = { x: e.clientX, y: e.clientY }
+  function toggleZoom(at: Point = { x: 0, y: 0 }) {
+    change((v) => (v.scale > 1 ? FIT : zoomAt(v, ZOOM, at)))
   }
 
-  function onPointerUp(e: PointerEvent<HTMLImageElement | HTMLDivElement>) {
-    const start = pointer.current
-    pointer.current = null
-    if (!start) return
-    const dx = e.clientX - start.x
-    const dy = e.clientY - start.y
-    // Με μεγέθυνση (δική μας ή του κινητού) το σύρσιμο μετακινεί την εικόνα, δεν αλλάζει σελίδα.
-    const pinched = (window.visualViewport?.scale ?? 1) > 1.01
-    if (!zoomed && !pinched && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
+  /** Η θέση του δαχτύλου, με αρχή το κέντρο της οθόνης προβολής. */
+  function pointOf(e: PointerEvent<HTMLDivElement>): Point {
+    const box = e.currentTarget.getBoundingClientRect()
+    return { x: e.clientX - box.left - box.width / 2, y: e.clientY - box.top - box.height / 2 }
+  }
+
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (fingers.current.size >= 2) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const p = pointOf(e)
+    fingers.current.set(e.pointerId, p)
+    start.current = fingers.current.size === 1 ? p : null
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    const before = fingers.current.get(e.pointerId)
+    if (!before) return
+    const now = pointOf(e)
+    fingers.current.set(e.pointerId, now)
+    const other = [...fingers.current].find(([id]) => id !== e.pointerId)?.[1]
+    if (other) {
+      const ratio = distance(now, other) / Math.max(distance(before, other), 1)
+      change((v) => zoomAt(v, v.scale * ratio, middle(before, other), middle(now, other)))
+    } else {
+      // Χωρίς μεγέθυνση δεν κουνιέται τίποτα: τα όρια της εικόνας την κρατούν στο κέντρο.
+      change((v) => ({ ...v, x: v.x + now.x - before.x, y: v.y + now.y - before.y }))
+    }
+  }
+
+  function onPointerUp(e: PointerEvent<HTMLDivElement>) {
+    if (!fingers.current.delete(e.pointerId)) return
+    const from = start.current
+    if (!from || fingers.current.size > 0) return
+    start.current = null
+    const to = pointOf(e)
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    // Με μεγέθυνση το σύρσιμο μετακινεί την εικόνα, δεν αλλάζει σελίδα.
+    if (!zoomed && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
       go(dx < 0 ? i + 1 : i - 1)
       return
     }
-    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return
+    if (distance(from, to) > TAP_PX) return
     const now = Date.now()
     if (now - lastTap.current < DOUBLE_TAP_MS) {
       lastTap.current = 0
-      const img = (e.target as HTMLElement).closest('img')
-      const box = img?.getBoundingClientRect()
-      toggleZoom(
-        box && box.width > 0
-          ? { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height }
-          : undefined,
-      )
+      toggleZoom(to)
     } else {
       lastTap.current = now
     }
+  }
+
+  function onPointerCancel(e: PointerEvent<HTMLDivElement>) {
+    fingers.current.delete(e.pointerId)
+    start.current = null
   }
 
   return (
@@ -92,7 +124,8 @@ export function PhotoViewer({
       open={open}
       onOpenChange={(o) => {
         if (!o) {
-          setZoomed(false)
+          setView(FIT)
+          fingers.current.clear()
           onClose()
         }
       }}
@@ -122,28 +155,27 @@ export function PhotoViewer({
           </div>
 
           <div
-            ref={scroller}
+            ref={stage}
             onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerCancel={() => (pointer.current = null)}
+            onPointerCancel={onPointerCancel}
+            onWheel={(e) => zoomed && change((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }))}
             className={clsx(
-              'relative min-h-0 flex-1 select-none',
-              zoomed ? 'overflow-auto' : 'overflow-hidden',
+              'relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden select-none',
+              zoomed && 'cursor-grab',
             )}
           >
             {photo && (
-              <div
-                className={clsx('flex items-center justify-center', zoomed ? 'min-h-full' : 'h-full p-2')}
-                style={zoomed ? { width: `${ZOOM * 100}%` } : undefined}
-              >
-                <img
-                  key={photo.id}
-                  src={photo.url}
-                  alt={`Σελίδα ${i + 1} των πρακτικών`}
-                  draggable={false}
-                  className={clsx(zoomed ? 'h-auto w-full' : 'max-h-full max-w-full object-contain')}
-                />
-              </div>
+              <img
+                key={photo.id}
+                ref={image}
+                src={photo.url}
+                alt={`Σελίδα ${i + 1} των πρακτικών`}
+                draggable={false}
+                className="max-h-full max-w-full object-contain"
+                style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+              />
             )}
           </div>
 
