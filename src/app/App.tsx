@@ -19,6 +19,7 @@ import { WeekPage } from '../features/week/WeekPage'
 import { RokaWordmark } from '../ui/art'
 import { ToastProvider } from '../ui/toast'
 import { TodayProvider } from '../ui/today'
+import { FloatingVegetables } from '../ui/vegetables'
 import { Layout } from './Layout'
 
 export function createQueryClient() {
@@ -52,6 +53,7 @@ export function App({
     <QueryClientProvider client={client}>
       <RepositoryProvider repository={repository}>
         <TodayProvider today={today}>
+          <FloatingVegetables />
           <ToastProvider>
             <HashRouter>
               <AuthGate demoHint={demoHint} />

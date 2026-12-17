@@ -21,6 +21,7 @@ import { RoundIconButton } from '../ui/components'
 import { LettuceArt, RokaWordmark } from '../ui/art'
 import { publicUrl } from '../ui/photos'
 import { MinutesIcon } from '../ui/icons'
+import { WigglingVegetable } from '../ui/vegetables'
 
 const TABS = [
   { to: '/', label: 'Εβδομάδα' },
@@ -78,33 +79,38 @@ export function Layout({
         </RoundIconButton>
       </header>
 
-      <nav
-        aria-label="Προβολή"
-        className="mx-auto mb-5 grid w-full max-w-[200px] grid-cols-2 gap-0.5 rounded-full bg-track p-[3px]"
-      >
-        {TABS.map((t) => (
-          <NavLink
-            key={t.to}
-            to={t.to}
-            end
-            className={({ isActive }) =>
-              clsx(
-                'flex min-h-8 items-center justify-center rounded-full text-[13px] font-bold no-underline',
-                isActive ? 'bg-ink text-white' : 'text-ink',
-              )
-            }
-          >
-            {t.label}
-          </NavLink>
-        ))}
-      </nav>
+      <div className="mb-5 flex items-center justify-center gap-4">
+        <WigglingVegetable name="carrot" height={44} />
+        <nav
+          aria-label="Προβολή"
+          className="grid w-full max-w-[200px] grid-cols-2 gap-0.5 rounded-full bg-track p-[3px]"
+        >
+          {TABS.map((t) => (
+            <NavLink
+              key={t.to}
+              to={t.to}
+              end
+              className={({ isActive }) =>
+                clsx(
+                  'flex min-h-8 items-center justify-center rounded-full text-[13px] font-bold no-underline',
+                  isActive ? 'bg-ink text-white' : 'text-ink',
+                )
+              }
+            >
+              {t.label}
+            </NavLink>
+          ))}
+        </nav>
+        <WigglingVegetable name="tomato" height={38} delay={1.7} />
+      </div>
 
       {/* Το περιεχόμενο κάτω από κεφαλίδα και καρτέλες: λίγο μικρότερο και με αέρα αριστερά/δεξιά. */}
       <main className="flex-1 px-5 [zoom:0.88]">
         <OpenMinutesProvider open={openMinutes}>{children}</OpenMinutesProvider>
       </main>
 
-      <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-8">
+      <WigglingVegetable name="beetroot" height={76} delay={0.8} className="mx-auto mt-8" />
+      <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-4">
         {/* Το όνομα κάτω, για να μην πιάνει χώρο στην κεφαλίδα. */}
         <button
           type="button"

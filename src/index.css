@@ -70,3 +70,83 @@ button {
 button:disabled {
   cursor: default;
 }
+
+/*
+ * Λαχανικά (src/ui/vegetables.tsx). Κινείται μόνο το transform, για να μένει ομαλό και ελαφρύ στο κινητό.
+ */
+.veg-wiggle {
+  transform-origin: 50% 90%;
+  animation: veg-wiggle 5s ease-in-out infinite;
+}
+/* Κούνημα που σβήνει και μετά μια μικρή παύση. */
+@keyframes veg-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: rotate(-11deg);
+  }
+  25% {
+    transform: rotate(10deg);
+  }
+  40% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(4deg);
+  }
+}
+
+.veg-float-x,
+.veg-float-y,
+.veg-float-turn {
+  animation: 45s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.veg-float-x {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--veg-size);
+  height: var(--veg-size);
+  animation-name: veg-float-x;
+}
+.veg-float-y {
+  width: 100%;
+  height: 100%;
+  animation-name: veg-float-y;
+}
+.veg-float-turn {
+  animation-name: veg-float-turn;
+}
+@keyframes veg-float-x {
+  to {
+    transform: translateX(calc(100vw - var(--veg-size)));
+  }
+}
+/* svh: δεν αλλάζει όταν κρύβεται η μπάρα του browser, οπότε δεν πηδάνε. */
+@keyframes veg-float-y {
+  to {
+    transform: translateY(calc(100svh - var(--veg-size)));
+  }
+}
+@keyframes veg-float-turn {
+  from {
+    transform: rotate(-25deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
+}
+
+/* Όποιο άτομο έχει ζητήσει λιγότερη κίνηση στη συσκευή του: ακίνητα, χωρίς όσα πλανιούνται. */
+@media (prefers-reduced-motion: reduce) {
+  .veg-wiggle {
+    animation: none;
+  }
+  .veg-float {
+    display: none;
+  }
+}
