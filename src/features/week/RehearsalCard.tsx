@@ -147,13 +147,7 @@ export function RehearsalCard({
             meId={meId}
             members={members}
             variantOf={variantOf}
-            after={
-              facilitation.freeSlots > 0 && (
-                <span className="text-sm text-muted">
-                  {facilitation.empty ? 'Κανένα άτομο ακόμα' : `+${facilitation.freeSlots} ελεύθερη θέση`}
-                </span>
-              )
-            }
+            after={facilitation.empty && <span className="text-sm text-muted">Κανένα άτομο ακόμα</span>}
           />
         </div>
         <RailButton

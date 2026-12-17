@@ -47,18 +47,22 @@ export function CleaningBox({
     <section
       aria-label="Καθαριότητα"
       className={clsx(
-        'grid grid-cols-[1fr_auto] gap-3 rounded-2xl border p-3',
+        'grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 rounded-2xl border p-3',
         summary.covered ? 'border-leaf-line bg-leaf-wash' : 'border-alert-line bg-alert-wash',
       )}
     >
+      {/* Ο τίτλος πιάνει όλο το πλάτος, ώστε το ✓ να χωρά δίπλα του. */}
+      <div className="col-span-2 flex items-center gap-2 whitespace-nowrap">
+        <BroomIcon />
+        <h3 className="m-0 text-[15px] font-extrabold">Καθαριότητα {rehearsal.cleaningAt}</h3>
+        <Badge tone={summary.covered ? 'ok' : 'warn'}>
+          {summary.covered ? `${summary.yes.length} ✓` : missingText(summary.missing)}
+        </Badge>
+      </div>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <BroomIcon />
-          <h3 className="m-0 text-[15px] font-extrabold">Καθαριότητα {rehearsal.cleaningAt}</h3>
-          <Badge tone={summary.covered ? 'ok' : 'warn'}>
-            {summary.covered ? `${summary.yes.length} ✓` : missingText(summary.missing)}
-          </Badge>
-        </div>
+        {bundle.cleaning.every((c) => c.status === 'no') && (
+          <span className="text-sm text-muted">Κανένα άτομο ακόμα</span>
+        )}
         <NameGroup
           kind="cleaning"
           rehearsalId={rehearsal.id}
@@ -73,7 +77,7 @@ export function CleaningBox({
       </div>
       <RailButton
         joined={mine === 'yes'}
-        caption={mine === 'yes' ? 'Ναι' : 'Ναι/Όχι'}
+        caption="Ναι"
         label={mine === 'yes' ? 'Δεν μπορώ για καθαριότητα' : 'Μπαίνω στην καθαριότητα'}
         disabled={setCleaning.isPending}
         onClick={() => set('yes')}
@@ -84,10 +88,8 @@ export function CleaningBox({
           disabled={setCleaning.isPending}
           onClick={() => set('maybe')}
           className={clsx(
-            'mt-1 min-h-8 rounded-full border px-2.5 text-xs font-bold',
-            mine === 'maybe'
-              ? 'border-orange bg-orange-soft text-orange-ink'
-              : 'border-control bg-white text-ink-2',
+            'min-h-7 rounded-full px-2.5 text-xs font-bold',
+            mine === 'maybe' ? 'bg-orange-soft text-orange-ink' : 'text-ink-2 underline decoration-dotted',
           )}
         >
           Ίσως

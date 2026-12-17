@@ -1,10 +1,10 @@
 /**
  * Σε κάθε είσοδο στο site, ο Δημήτρης (ζωγραφιά, πάνω αριστερά) ρωτά: «Έχεις διαβάσει τα πρακτικά;»
  * Φαίνεται μόνο αν το μέλος έλειπε από την προηγούμενη πρόβα (δεν είχε πει Ναι) και τα πρακτικά της
- * έχουν ανέβει. Κλείνει μέχρι την επόμενη είσοδο.
+ * έχουν ανέβει. Ρωτά μία φορά για κάθε πρόβα: στις επόμενες εισόδους δεν ξαναβγαίνει.
  */
 import { subDays } from 'date-fns'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { config } from '../../config'
 import { useMinutesIndex, useRehearsals } from '../../data/hooks'
 import { toIso } from '../../domain/week'
@@ -33,10 +33,33 @@ function useMissedRehearsal(meId: string): string | null {
   return !wasThere && hasMinutes ? last.rehearsal.id : null
 }
 
+/** Για ποια πρόβα ρωτήθηκε ήδη το μέλος (σε αυτό το κινητό). */
+const askedKey = (meId: string) => `roka.minutesAsked.${meId}`
+function readAsked(meId: string): string | null {
+  try {
+    return localStorage.getItem(askedKey(meId))
+  } catch {
+    return null
+  }
+}
+
 export function DimitrisBubble({ meId, onOpen }: { meId: string; onOpen: (rehearsalId: string) => void }) {
   const [dismissed, setDismissed] = useState(false)
+  // Τι ίσχυε όταν άνοιξε το site: έτσι μένει ανοιχτό σε αυτή την είσοδο, αλλά όχι στην επόμενη.
+  const [askedBefore] = useState(() => readAsked(meId))
   const missed = useMissedRehearsal(meId)
-  if (dismissed || !missed) return null
+  const show = !dismissed && !!missed && missed !== askedBefore
+
+  useEffect(() => {
+    if (!show || !missed) return
+    try {
+      localStorage.setItem(askedKey(meId), missed)
+    } catch {
+      // ιδιωτική περιήγηση: θα ξαναρωτήσει, δεν πειράζει
+    }
+  }, [show, missed, meId])
+
+  if (!show || !missed) return null
 
   return (
     <div

@@ -34,7 +34,7 @@ export function NameGroup({
   meId: string
   members: Map<string, Member>
   variantOf: (memberId: string) => PillVariant
-  /** Κάτι που μπαίνει μετά τα ονόματα της πρώτης σειράς (π.χ. «ελεύθερη θέση»). */
+  /** Κάτι που μπαίνει μετά τα ονόματα της πρώτης σειράς (π.χ. «Κανένα άτομο ακόμα»). */
   after?: React.ReactNode
   /** Μικρά ονόματα, σαν λίστα (το προεπιλεγμένο). */
   compact?: boolean

@@ -20,15 +20,16 @@ function setup({
   signedIn = true,
   today = MONDAY,
   prepare = undefined as ((repo: Repo) => void) | undefined,
+  keepStorage = false,
 } = {}) {
-  localStorage.clear()
+  if (!keepStorage) localStorage.clear()
   window.location.hash = ''
   setStoredMember(member)
   const repository = createMemoryRepository({ today, signedIn })
   prepare?.(repository)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<App repository={repository} today={today} queryClient={queryClient} />)
-  return { repository, user: userEvent.setup() }
+  const { unmount } = render(<App repository={repository} today={today} queryClient={queryClient} />)
+  return { repository, user: userEvent.setup(), unmount }
 }
 
 describe('σύνδεση', () => {
@@ -222,6 +223,18 @@ describe('ο Δημήτρης ρωτά για τα πρακτικά', () => {
     expect(within(bubble).getByText('Έχεις διαβάσει τα πρακτικά;')).toBeInTheDocument()
     await user.click(within(bubble).getByRole('button', { name: 'Δες τα' }))
     expect(await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: 'Πρακτικά' })).not.toBeInTheDocument()
+  })
+
+  it('ρωτά μόνο την πρώτη φορά, όχι σε κάθε είσοδο', async () => {
+    const first = setup({ prepare: withMinutes })
+    expect(await screen.findByRole('status', { name: 'Πρακτικά' })).toBeInTheDocument()
+    const asked = localStorage.getItem('roka.minutesAsked.m-6')
+    expect(asked).toBeTruthy()
+    first.unmount()
+
+    setup({ prepare: withMinutes, keepStorage: true })
+    expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()
     expect(screen.queryByRole('status', { name: 'Πρακτικά' })).not.toBeInTheDocument()
   })
 
