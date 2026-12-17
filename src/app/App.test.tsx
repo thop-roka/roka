@@ -101,7 +101,7 @@ describe('εβδομάδα', () => {
       'Μόνο αν τελειώσει η εξέταση',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Σχόλιο από Γαλάτεια' }))
+    // Τα σχόλια των άλλων φαίνονται χωρίς να πατήσεις το όνομα.
     expect(screen.getByText(/Θα αργήσω 15′/)).toBeInTheDocument()
   })
 

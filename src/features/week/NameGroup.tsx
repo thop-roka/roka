@@ -108,18 +108,33 @@ export function NameGroup({
         </div>
       ))}
 
+      {/* Τα σχόλια φαίνονται πάντα ως κείμενο, χωρίς να χρειάζεται να πατήσεις το όνομα. */}
+      {all.some((e) => e.comment || e.otherComment) && (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] leading-snug text-ink-2">
+          {all.flatMap((e) => [
+            ...(e.comment
+              ? [
+                  <li key={`${e.memberId}-own`}>
+                    <b className="text-ink">{nameOf(e.memberId)}:</b> {e.comment}
+                  </li>,
+                ]
+              : []),
+            ...(e.otherComment
+              ? [
+                  <li key={`${e.memberId}-other`}>
+                    <b className="text-ink">{nameOf(e.memberId)}</b> ({e.otherComment.label.toLowerCase()}):{' '}
+                    {e.otherComment.text}
+                  </li>,
+                ]
+              : []),
+          ])}
+        </ul>
+      )}
+
       {open && openMember && (
         <div className="flex items-start gap-1.5 rounded-2xl border border-control bg-white py-2.5 pr-1.5 pl-3 text-sm leading-snug">
           <div className="flex flex-1 flex-col gap-2">
-            <span>
-              <b>{openMember.name}</b>
-              {open.comment ? `: ${open.comment}` : ''}
-            </span>
-            {open.otherComment && (
-              <span>
-                <span className="text-ink-2">{open.otherComment.label}:</span> {open.otherComment.text}
-              </span>
-            )}
+            <b>{openMember.name}</b>
             {openMember.phone && <ContactLinks phone={openMember.phone} />}
           </div>
           <button
