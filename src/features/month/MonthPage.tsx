@@ -15,7 +15,7 @@ import {
 } from '../../domain/rules'
 import type { DayKey, RehearsalBundle, Role } from '../../domain/types'
 import { DAY_SHORT, formatShortDate, formatWeekLabel, toIso, upcomingWeeks } from '../../domain/week'
-import { Badge, GhostButton } from '../../ui/components'
+import type { Tone } from '../../ui/components'
 import { BroomIcon } from '../../ui/icons'
 import { errorMessage, useToast } from '../../ui/toast'
 import { useToday } from '../../ui/today'
@@ -24,6 +24,14 @@ import { OneDayToggle } from '../week/OneDayToggle'
 import { actorsBadge } from '../week/RehearsalCard'
 
 const DAYS: DayKey[] = ['tue', 'thu']
+
+/** Το χρώμα κειμένου για κάθε τόνο του label (εδώ ως απλό κείμενο, για να χωρά σε μία γραμμή). */
+const toneText: Record<Tone, string> = {
+  ok: 'text-leaf-ink',
+  maybe: 'text-orange-ink',
+  warn: 'text-warn',
+  neutral: 'text-muted',
+}
 
 export function MonthPage({ meId }: { meId: string }) {
   const today = useToday()
@@ -64,24 +72,32 @@ export function MonthPage({ meId }: { meId: string }) {
   if (isLoading) return <p className="text-muted">Φόρτωση…</p>
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <section
         aria-label="Μαζική δήλωση"
-        className="flex flex-col gap-2 rounded-3xl border border-line bg-white p-3.5"
+        className="flex flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5"
       >
-        <h2 className="m-0 text-base font-extrabold">Ναι ως ηθοποιό σε…</h2>
-        <div className="grid grid-cols-3 gap-2">
-          <GhostButton disabled={bulk.isPending} onClick={() => declare()} className="px-2 text-sm">
-            Όλες
-          </GhostButton>
-          <GhostButton disabled={bulk.isPending} onClick={() => declare('tue')} className="px-2 text-sm">
-            Τρίτες
-          </GhostButton>
-          <GhostButton disabled={bulk.isPending} onClick={() => declare('thu')} className="px-2 text-sm">
-            Πέμπτες
-          </GhostButton>
+        <div className="flex items-center gap-1.5">
+          <h2 className="m-0 flex-1 text-sm font-extrabold whitespace-nowrap">Ναι ως ηθοποιό σε…</h2>
+          {(
+            [
+              [undefined, 'Όλες'],
+              ['tue', 'Τρίτες'],
+              ['thu', 'Πέμπτες'],
+            ] as const
+          ).map(([d, text]) => (
+            <button
+              key={text}
+              type="button"
+              disabled={bulk.isPending}
+              onClick={() => declare(d)}
+              className="min-h-8 rounded-lg border border-control bg-white px-2 text-[13px] font-bold disabled:opacity-40"
+            >
+              {text}
+            </button>
+          ))}
         </div>
-        <p className="m-0 text-[13px] text-muted">Δεν αλλάζει όσες έχεις ήδη δηλώσει (π.χ. εμψύχωση).</p>
+        <p className="m-0 text-xs text-muted">Δεν αλλάζει όσες έχεις ήδη δηλώσει (π.χ. εμψύχωση).</p>
       </section>
 
       {weeks.map((w) => (
@@ -95,16 +111,16 @@ function WeekCard({ week, meId, todayIso }: { week: WeekModel; meId: string; tod
   return (
     <section
       aria-label={`Εβδομάδα ${formatWeekLabel(week.weekStart)}`}
-      className="rounded-3xl border border-line bg-white p-3.5"
+      className="rounded-2xl border border-line bg-white px-2.5 py-2"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h2 className="m-0 text-base font-extrabold">{formatWeekLabel(week.weekStart)}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 px-0.5">
+        <h2 className="m-0 text-sm font-extrabold">{formatWeekLabel(week.weekStart)}</h2>
         <OneDayToggle weekStart={week.weekStart} meId={meId} checked={week.oneDay.has(meId)} compact />
       </div>
-      <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+      <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0">
         {DAYS.map((d) => {
           const b = week.bundles[d]
-          // Οι πρόβες που πέρασαν είναι στο Ιστορικό.
+          // Μόνο πρόβες από σήμερα και μετά.
           return b && b.rehearsal.date >= todayIso ? (
             <DayRow key={d} day={d} bundle={b} week={week} meId={meId} />
           ) : null
@@ -147,24 +163,26 @@ function DayRow({
   const open = () => navigate(`/?w=${week.weekStart}&d=${day}`)
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl bg-ground p-2.5">
-      <div className="flex items-center gap-2">
-        <button type="button" onClick={open} className="flex min-h-9 flex-1 items-center gap-2 text-left">
-          <span className="text-[15px] font-extrabold">
-            {DAY_SHORT[day]} {formatShortDate(rehearsal.date)}
-          </span>
+    <li className="flex items-center gap-2 rounded-xl bg-ground py-1.5 pr-1.5 pl-2.5">
+      <button
+        type="button"
+        onClick={open}
+        className="flex min-h-9 min-w-0 flex-1 flex-col items-start text-left"
+      >
+        <span className="text-sm leading-tight font-extrabold">
+          {DAY_SHORT[day]} {formatShortDate(rehearsal.date)}
+        </span>
+        <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight font-bold">
           {rehearsal.cancelled ? (
-            <Badge tone="warn">Ακυρώθηκε</Badge>
+            <span className={toneText.warn}>Ακυρώθηκε</span>
           ) : (
-            <Badge tone={badge.tone}>{badge.text}</Badge>
+            <span className={toneText[badge.tone]}>{badge.text}</span>
           )}
-          {!rehearsal.cancelled && !clean.covered && (
-            <span className="text-xs font-bold text-warn">καθ. −{clean.missing}</span>
-          )}
-        </button>
-      </div>
+          {!rehearsal.cancelled && !clean.covered && <span className="text-warn">καθ. −{clean.missing}</span>}
+        </span>
+      </button>
       {!rehearsal.cancelled && (
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5">
+        <div className="flex flex-none gap-1">
           <Toggle on={role === 'actor'} disabled={busy} onClick={() => toggleRole('actor')}>
             Ηθοποιό
           </Toggle>
@@ -215,7 +233,7 @@ function Toggle({
       disabled={disabled}
       onClick={onClick}
       className={clsx(
-        'flex min-h-11 items-center justify-center rounded-xl border-[1.5px] px-3 text-sm font-bold disabled:opacity-40',
+        'flex min-h-9 items-center justify-center rounded-lg border-[1.5px] px-2 text-[13px] font-bold disabled:opacity-40',
         on ? 'border-leaf bg-leaf text-white' : 'border-control bg-white text-ink',
       )}
     >

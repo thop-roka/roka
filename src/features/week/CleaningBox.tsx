@@ -3,8 +3,8 @@ import clsx from 'clsx'
 import { useSetCleaning } from '../../data/hooks'
 import { cleaningOf, cleaningSummary, missingText } from '../../domain/rules'
 import type { CleaningStatus, Member, RehearsalBundle } from '../../domain/types'
-import { Badge, RailButton, type PillVariant } from '../../ui/components'
-import { BroomIcon } from '../../ui/icons'
+import { Badge, type PillVariant } from '../../ui/components'
+import { ArrowLeftIcon, BroomIcon, CheckIcon } from '../../ui/icons'
 import { errorMessage, useToast } from '../../ui/toast'
 import { NameGroup } from './NameGroup'
 
@@ -77,26 +77,37 @@ export function CleaningBox({
           variantOf={variantOf}
         />
       </div>
-      <RailButton
-        joined={mine === 'yes'}
-        caption="Ναι"
-        label={mine === 'yes' ? 'Δεν μπορώ για καθαριότητα' : 'Μπαίνω στην καθαριότητα'}
-        disabled={setCleaning.isPending}
-        onClick={() => set('yes')}
-      >
+      {/* Μικρά κουμπιά δίπλα δίπλα, για να μη μεγαλώνει το κουτί. Πατημένο ξανά → «Όχι». */}
+      <div className="flex items-start gap-1">
+        <button
+          type="button"
+          aria-pressed={mine === 'yes'}
+          aria-label={mine === 'yes' ? 'Δεν μπορώ για καθαριότητα' : 'Μπαίνω στην καθαριότητα'}
+          disabled={setCleaning.isPending}
+          onClick={() => set('yes')}
+          className={clsx(
+            'flex min-h-8 items-center gap-1 rounded-full border-[1.5px] px-2.5 text-[13px] font-bold disabled:opacity-40',
+            mine === 'yes' ? 'border-leaf bg-leaf text-white' : 'border-control-2 bg-white text-ink',
+          )}
+        >
+          {mine === 'yes' ? <CheckIcon size={14} /> : <ArrowLeftIcon size={14} />}
+          Ναι
+        </button>
         <button
           type="button"
           aria-pressed={mine === 'maybe'}
           disabled={setCleaning.isPending}
           onClick={() => set('maybe')}
           className={clsx(
-            'min-h-7 rounded-full px-2.5 text-xs font-bold',
-            mine === 'maybe' ? 'bg-orange-soft text-orange-ink' : 'text-ink-2 underline decoration-dotted',
+            'min-h-8 rounded-full border-[1.5px] px-2.5 text-[13px] font-bold disabled:opacity-40',
+            mine === 'maybe'
+              ? 'border-orange bg-orange-soft text-orange-ink'
+              : 'border-dashed border-control-2 bg-white text-ink-2',
           )}
         >
           Ίσως
         </button>
-      </RailButton>
+      </div>
     </section>
   )
 }

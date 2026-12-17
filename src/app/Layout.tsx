@@ -1,7 +1,7 @@
 /**
  * Το πλαίσιο κάθε οθόνης:
  * πάνω αριστερά τα πρακτικά, στη μέση «Ρόκα», πάνω δεξιά τα μαρούλια. Το όνομα είναι κάτω, στο footer.
- * Από κάτω η επιλογή Εβδομάδα / Μήνας / Ιστορικό.
+ * Από κάτω η επιλογή Εβδομάδα / Μήνας.
  */
 import clsx from 'clsx'
 import { useState, type ReactNode } from 'react'
@@ -25,7 +25,6 @@ import { MinutesIcon } from '../ui/icons'
 const TABS = [
   { to: '/', label: 'Εβδομάδα' },
   { to: '/month', label: 'Μήνας' },
-  { to: '/history', label: 'Ιστορικό' },
 ]
 
 export function Layout({
@@ -81,7 +80,7 @@ export function Layout({
 
       <nav
         aria-label="Προβολή"
-        className="mx-auto mb-5 grid w-full max-w-[270px] grid-cols-3 gap-0.5 rounded-full bg-track p-[3px]"
+        className="mx-auto mb-5 grid w-full max-w-[200px] grid-cols-2 gap-0.5 rounded-full bg-track p-[3px]"
       >
         {TABS.map((t) => (
           <NavLink

@@ -309,9 +309,11 @@ describe('παλιά πρακτικά', () => {
     expect(repository.state.minutes.some((m) => m.id === 'p-1')).toBe(false)
   })
 
-  it('ανοίγει από το Ιστορικό τα πρακτικά της πρόβας', async () => {
+  it('ανοίγει από το Ιστορικό (μόνο με το link, δεν είναι στις καρτέλες) τα πρακτικά της πρόβας', async () => {
     const { user } = setup()
-    await user.click(await screen.findByRole('link', { name: 'Ιστορικό' }))
+    expect(await screen.findByRole('link', { name: 'Μήνας' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ιστορικό' })).not.toBeInTheDocument()
+    window.location.hash = '#/history'
     await user.click(await screen.findByRole('button', { name: /^Πρακτικά .*29\/12/ }))
     const drawer = await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })
     const picker = await within(drawer).findByRole('combobox', { name: 'Πρακτικά πρόβας' })

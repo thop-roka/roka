@@ -25,7 +25,7 @@ export function WeekPage({ meId }: { meId: string }) {
   const todayIso = toIso(today)
   const [params, setParams] = useSearchParams()
   const fallback = defaultSelection(today)
-  // Μόνο τρέχουσες και επόμενες πρόβες: οι παλιές είναι στο Ιστορικό.
+  // Μόνο τρέχουσες και επόμενες πρόβες.
   const requested = params.get('w')
   const weekStart = requested && requested > fallback.weekStart ? requested : fallback.weekStart
   const dates = rehearsalDates(weekStart)
