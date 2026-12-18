@@ -109,6 +109,7 @@ describe.skipIf(!url || !anonKey)('Supabase repository (τοπική βάση)',
   it('προσθέτει μαρούλι και το σημειώνει ως συμπληρωμένο', async () => {
     const [member] = await repo.listMembers()
     await repo.addLettuce({
+      forEveryone: true,
       name: 'Test μαρούλι',
       url: 'https://example.org/test',
       deadline: to,

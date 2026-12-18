@@ -77,8 +77,23 @@ export async function rehearsalDate(sb: Db, id: string): Promise<string | null> 
 
 export async function lettuce(sb: Db, id: string) {
   return check(
-    await sb.from('lettuce').select('name, url, deadline, archived').eq('id', id).maybeSingle(),
-  ) as { name: string; url: string; deadline: string; archived: boolean } | null
+    await sb.from('lettuce').select('name, url, deadline, archived, for_everyone').eq('id', id).maybeSingle(),
+  ) as { name: string; url: string; deadline: string; archived: boolean; for_everyone: boolean } | null
+}
+
+/** Η τελευταία πρόβα που έγινε πριν από μια μέρα, και πόσες σελίδες πρακτικά έχει. */
+export async function previousRehearsal(sb: Db, before: string) {
+  const row = check(
+    await sb
+      .from('rehearsal')
+      .select('id, date, minutes_photo(count)')
+      .lt('date', before)
+      .eq('cancelled', false)
+      .order('date', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ) as { id: string; date: string; minutes_photo: { count: number }[] } | null
+  return row && { id: row.id, date: row.date, pages: row.minutes_photo[0]?.count ?? 0 }
 }
 
 export async function memberByDiscord(sb: Db, discordUserId: string) {

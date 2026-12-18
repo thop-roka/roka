@@ -141,8 +141,9 @@ export function useRemoveTag() {
 
 export function useAddLettuce() {
   const repo = useRepository()
-  return useRepoMutation((i: { name: string; url: string; deadline: IsoDate; memberId: string }) =>
-    repo.addLettuce(i),
+  return useRepoMutation(
+    (i: { name: string; url: string; deadline: IsoDate; forEveryone: boolean; memberId: string }) =>
+      repo.addLettuce(i),
   )
 }
 

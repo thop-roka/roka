@@ -1,6 +1,8 @@
 /**
  * «Τα μαρούλια του Λευτέρη»: links (φόρμες, ψηφοφορίες κ.λπ.) με προθεσμία.
- * Κάθε μέλος σημειώνει «Συμπλήρωσα». Όποιο μέλος το πρόσθεσε (ή ο/η συντονιστής/τρια) μπορεί να το αρχειοθετήσει.
+ * Όσα αφορούν όλα τα άτομα: κάθε μέλος σημειώνει «Το συμπλήρωσα» και ο Λευτέρης ρωτά όσα δεν το έχουν κάνει.
+ * Τα υπόλοιπα απλώς υπάρχουν στη λίστα. Αρχειοθετούν μόνο όσα άτομα έχουν το δικαίωμα (member.canArchiveLettuces).
+ * Όταν περάσει η προθεσμία, το μαρούλι φεύγει από μόνο του.
  */
 import clsx from 'clsx'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
@@ -17,9 +19,9 @@ import { errorMessage, useToast } from '../../ui/toast'
 import { useToday } from '../../ui/today'
 import { AddLettuceForm } from './AddLettuceForm'
 
-/** Πόσα μαρούλια δεν έχει συμπληρώσει ακόμα το μέλος. */
+/** Πόσα μαρούλια που αφορούν όλα τα άτομα δεν έχει συμπληρώσει ακόμα το μέλος. */
 export function pendingCount(lettuces: Lettuce[] | undefined, meId: string) {
-  return (lettuces ?? []).filter((l) => !l.doneBy.includes(meId)).length
+  return (lettuces ?? []).filter((l) => l.forEveryone && !l.doneBy.includes(meId)).length
 }
 
 export function LettuceSheet({
@@ -35,7 +37,7 @@ export function LettuceSheet({
   const members = useMembers()
   const [adding, setAdding] = useState(false)
   const activeMembers = (members.data ?? []).filter((m) => m.active).length
-  const isCoordinator = !!members.data?.find((m) => m.id === meId)?.isCoordinator
+  const canArchive = !!members.data?.find((m) => m.id === meId)?.canArchiveLettuces
   const list = [...(lettuces.data ?? [])].sort((a, b) => a.deadline.localeCompare(b.deadline))
 
   return (
@@ -52,13 +54,7 @@ export function LettuceSheet({
       )}
       <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
         {list.map((l) => (
-          <LettuceRow
-            key={l.id}
-            lettuce={l}
-            meId={meId}
-            total={activeMembers}
-            canArchive={isCoordinator || l.createdBy === meId}
-          />
+          <LettuceRow key={l.id} lettuce={l} meId={meId} total={activeMembers} canArchive={canArchive} />
         ))}
       </ul>
       {adding ? (
@@ -91,7 +87,7 @@ function LettuceRow({
   const setDone = useSetLettuceDone()
   const archive = useArchiveLettuce()
   const toast = useToast()
-  const done = lettuce.doneBy.includes(meId)
+  const done = lettuce.forEveryone && lettuce.doneBy.includes(meId)
   const daysLeft = differenceInCalendarDays(parseISO(lettuce.deadline), today)
   const urgent = !done && daysLeft <= 2
 
@@ -113,41 +109,49 @@ function LettuceRow({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
         <span className={clsx(urgent && 'font-bold text-warn')}>
           έως {formatShortDate(lettuce.deadline)}
-          {daysLeft < 0 ? ' (έληξε)' : daysLeft === 0 ? ' (σήμερα)' : daysLeft === 1 ? ' (αύριο)' : ''}
+          {daysLeft === 0 ? ' (σήμερα)' : daysLeft === 1 ? ' (αύριο)' : ''}
         </span>
-        <span>
-          {lettuce.doneBy.length}/{total} το συμπλήρωσαν
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <label className="flex min-h-11 flex-1 items-center gap-2.5 text-[15px] font-semibold">
-          <input
-            type="checkbox"
-            checked={done}
-            disabled={setDone.isPending}
-            onChange={(e) =>
-              setDone.mutate(
-                { lettuceId: lettuce.id, memberId: meId, done: e.target.checked },
-                { onError: (err) => toast(errorMessage(err)) },
-              )
-            }
-            className="h-5.5 w-5.5 accent-leaf"
-          />
-          Το συμπλήρωσα
-        </label>
-        {canArchive && (
-          <button
-            type="button"
-            disabled={archive.isPending}
-            onClick={() => {
-              if (window.confirm(`Να φύγει το «${lettuce.name}» από τη λίστα;`)) archive.mutate(lettuce.id)
-            }}
-            className="min-h-10 px-2 text-[13px] font-semibold text-muted underline"
-          >
-            Αρχειοθέτηση
-          </button>
+        {lettuce.forEveryone && (
+          <span>
+            {lettuce.doneBy.length}/{total} το συμπλήρωσαν
+          </span>
         )}
       </div>
+      {(lettuce.forEveryone || canArchive) && (
+        <div className="flex items-center gap-2">
+          {lettuce.forEveryone ? (
+            <label className="flex min-h-11 flex-1 items-center gap-2.5 text-[15px] font-semibold">
+              <input
+                type="checkbox"
+                checked={done}
+                disabled={setDone.isPending}
+                onChange={(e) =>
+                  setDone.mutate(
+                    { lettuceId: lettuce.id, memberId: meId, done: e.target.checked },
+                    { onError: (err) => toast(errorMessage(err)) },
+                  )
+                }
+                className="h-5.5 w-5.5 accent-leaf"
+              />
+              Το συμπλήρωσα
+            </label>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {canArchive && (
+            <button
+              type="button"
+              disabled={archive.isPending}
+              onClick={() => {
+                if (window.confirm(`Να φύγει το «${lettuce.name}» από τη λίστα;`)) archive.mutate(lettuce.id)
+              }}
+              className="min-h-10 px-2 text-[13px] font-semibold text-muted underline"
+            >
+              Αρχειοθέτηση
+            </button>
+          )}
+        </div>
+      )}
     </li>
   )
 }

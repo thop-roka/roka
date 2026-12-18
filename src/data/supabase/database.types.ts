@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"lettuce": {
                   Row: {
-                    "archived": boolean,"created_at": string,"created_by": string | null,"deadline": string,"id": string,"name": string,"url": string
+                    "archived": boolean,"created_at": string,"created_by": string | null,"deadline": string,"for_everyone": boolean,"id": string,"name": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline": string,"id"?: string,"name": string,"url": string
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline": string,"for_everyone"?: boolean,"id"?: string,"name": string,"url": string
                   }
                   Update: {
-                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline"?: string,"id"?: string,"name"?: string,"url"?: string
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline"?: string,"for_everyone"?: boolean,"id"?: string,"name"?: string,"url"?: string
                   }
                   Relationships: [
                     {
@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"member": {
                   Row: {
-                    "active": boolean,"can_cancel_rehearsals": boolean,"created_at": string,"id": string,"is_coordinator": boolean,"name": string,"phone": string | null
+                    "active": boolean,"can_archive_lettuces": boolean,"can_cancel_rehearsals": boolean,"created_at": string,"id": string,"is_coordinator": boolean,"name": string,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name": string,"phone"?: string | null
+                    "active"?: boolean,"can_archive_lettuces"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name": string,"phone"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name"?: string,"phone"?: string | null
+                    "active"?: boolean,"can_archive_lettuces"?: boolean,"can_cancel_rehearsals"?: boolean,"created_at"?: string,"id"?: string,"is_coordinator"?: boolean,"name"?: string,"phone"?: string | null
                   }
                   Relationships: [
                     

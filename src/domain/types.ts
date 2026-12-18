@@ -10,6 +10,8 @@ export interface Member {
   isCoordinator: boolean
   /** Μπορεί να διαγράψει μια πρόβα που δεν θα γίνει (και να την επαναφέρει). */
   canCancelRehearsals: boolean
+  /** Μπορεί να αρχειοθετήσει μαρούλια. */
+  canArchiveLettuces: boolean
   active: boolean
 }
 
@@ -68,6 +70,8 @@ export interface Lettuce {
   url: string
   deadline: IsoDate
   createdBy: string | null
+  /** Αφορά όλα τα άτομα: ο Λευτέρης ρωτά «Συμπλήρωσες;» και μετράει ποιος το συμπλήρωσε. */
+  forEveryone: boolean
   doneBy: string[]
 }
 

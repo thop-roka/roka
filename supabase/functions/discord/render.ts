@@ -246,10 +246,31 @@ export function dropText(r: RehearsalView): string {
   return `⚠️ **Κάποιο άτομο βγήκε και δεν φτάνουμε πια για την αποψινή πρόβα:** ${actors.length} από ${MIN_ACTORS} ηθοποιά. Μπορεί κάποιο άλλο άτομο να έρθει;`
 }
 
-export function lettuceMessage(l: { name: string; url: string; deadline: string }, siteUrl: string) {
+export function lettuceMessage(
+  l: { name: string; url: string; deadline: string; for_everyone: boolean },
+  siteUrl: string,
+) {
+  const ask = l.for_everyone
+    ? ' Αφορά όλα τα άτομα: μόλις το συμπληρώσεις, πάτα «Το συμπλήρωσα» στη Ρόκα.'
+    : ''
   return {
-    content: `🥬 **Νέο μαρούλι:** ${l.name}\nΩς ${dayLabel(l.deadline)}. Μόλις το συμπληρώσεις, πάτα «Το συμπλήρωσα» στη Ρόκα.`,
+    content: `🥬 **Νέο μαρούλι:** ${l.name}\nΩς ${dayLabel(l.deadline)}.${ask}`,
     components: [row(linkButton('Άνοιγμα', l.url), linkButton('Στη Ρόκα', siteUrl))],
+    allowed_mentions: { parse: [] },
+  }
+}
+
+/** Link στη Ρόκα που ανοίγει κατευθείαν τα πρακτικά μιας πρόβας. */
+export function minutesUrl(siteUrl: string, rehearsalId: string): string {
+  return `${siteUrl.replace(/\/?$/, '/')}#/?m=${rehearsalId}`
+}
+
+/** Το πρωί της πρόβας: «διάβασε τα πρακτικά της προηγούμενης». */
+export function minutesMessage(prev: { id: string; date: string; pages: number }, siteUrl: string) {
+  const pages = prev.pages === 1 ? '1 σελίδα' : `${prev.pages} σελίδες`
+  return {
+    content: `📖 **Απόψε πρόβα! Διάβασε πρώτα τα πρακτικά της προηγούμενης** (${dayLabel(prev.date)}, ${pages}).`,
+    components: [row(linkButton('Τα πρακτικά', minutesUrl(siteUrl, prev.id)))],
     allowed_mentions: { parse: [] },
   }
 }

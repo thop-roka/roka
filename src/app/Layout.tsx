@@ -4,8 +4,8 @@
  * Από κάτω η επιλογή Εβδομάδα / Μήνας.
  */
 import clsx from 'clsx'
-import { useState, type ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { NavLink, useSearchParams } from 'react-router'
 import { config } from '../config'
 import { useLettuces, useMembers, useTheme } from '../data/hooks'
 import { INITIAL_THEME, type Theme } from '../domain/theme'
@@ -37,9 +37,22 @@ export function Layout({
   onSwitchMember: () => void
   children: ReactNode
 }) {
+  // Link από το Discord (…#/?m=<πρόβα>): ανοίγει κατευθείαν τα πρακτικά εκείνης της πρόβας.
+  const [params, setParams] = useSearchParams()
+  const [linkedMinutes] = useState(() => params.get('m') ?? undefined)
   const [lettucesOpen, setLettucesOpen] = useState(false)
-  const [minutesOpen, setMinutesOpen] = useState(false)
-  const [minutesFor, setMinutesFor] = useState<string | undefined>()
+  const [minutesOpen, setMinutesOpen] = useState(!!linkedMinutes)
+  const [minutesFor, setMinutesFor] = useState<string | undefined>(linkedMinutes)
+  useEffect(() => {
+    if (linkedMinutes)
+      setParams(
+        (p) => {
+          p.delete('m')
+          return p
+        },
+        { replace: true },
+      )
+  }, [linkedMinutes, setParams])
   // Όσο είναι ανοιχτή η «Εμφάνιση», η σελίδα δείχνει το πρόχειρο θέμα.
   const [themeDraft, setThemeDraft] = useState<Theme | null>(null)
   const savedTheme = useTheme().data

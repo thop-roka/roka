@@ -3,6 +3,8 @@ import {
   athensToday,
   dayLabel,
   dropText,
+  lettuceMessage,
+  minutesMessage,
   missingText,
   orangeMembers,
   parseAction,
@@ -162,5 +164,26 @@ describe('Discord: κουμπιά', () => {
     expect(parseAction(`p:${R}:admin`)).toBeNull()
     expect(parseAction(`p:${R}:actor:../x`)).toBeNull()
     expect(parseAction('p:not-a-uuid:actor')).toBeNull()
+  })
+})
+
+describe('Discord: μαρούλια και πρακτικά', () => {
+  const site = 'https://thop-roka.github.io/roka/'
+  const l = { name: 'Φόρμα', url: 'https://example.org', deadline: '2026-12-22' }
+
+  it('ζητά «Το συμπλήρωσα» μόνο για μαρούλια που αφορούν όλα τα άτομα', () => {
+    expect(lettuceMessage({ ...l, for_everyone: true }, site).content).toContain('Το συμπλήρωσα')
+    expect(lettuceMessage({ ...l, for_everyone: false }, site).content).toBe(
+      '🥬 **Νέο μαρούλι:** Φόρμα\nΩς Τρίτη 22/12.',
+    )
+  })
+
+  it('στέλνει link που ανοίγει τα πρακτικά της προηγούμενης πρόβας', () => {
+    const m = minutesMessage({ id: R, date: '2026-12-17', pages: 3 }, site)
+    expect(m.content).toContain('Πέμπτη 17/12, 3 σελίδες')
+    expect(m.components[0]).toEqual({
+      type: 1,
+      components: [{ type: 2, style: 5, label: 'Τα πρακτικά', url: `${site}#/?m=${R}` }],
+    })
   })
 })

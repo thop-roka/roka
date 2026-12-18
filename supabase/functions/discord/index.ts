@@ -6,7 +6,8 @@
  * 2. Από τη βάση (pg_cron / triggers, με το μυστικό x-roka-cron): ειδοποιήσεις στο κανάλι.
  *
  * Ρυθμίσεις (Supabase → Edge Functions → Secrets): DISCORD_PUBLIC_KEY, DISCORD_BOT_TOKEN,
- * DISCORD_CHANNEL_ID, ROKA_CRON_SECRET, ROKA_SITE_URL. Δες docs/DISCORD.md.
+ * DISCORD_CHANNEL_ID (πρόβες), DISCORD_LETTUCE_CHANNEL_ID (μαρούλια), DISCORD_MINUTES_CHANNEL_ID (πρακτικά),
+ * ROKA_CRON_SECRET, ROKA_SITE_URL. Δες docs/DISCORD.md.
  */
 import * as data from './data.ts'
 import {
@@ -24,6 +25,7 @@ import {
   athensToday,
   dropText,
   lettuceMessage,
+  minutesMessage,
   missingText,
   parseAction,
   personalMessage,
@@ -35,6 +37,12 @@ import {
 
 const env = (name: string) => Deno.env.get(name) ?? ''
 const SITE_URL = () => env('ROKA_SITE_URL') || 'https://thop-roka.github.io/roka/'
+/** Σε ποιο κανάλι πάει κάθε ειδοποίηση. Χωρίς δικό του κανάλι: στο κανάλι των προβών. */
+const CHANNEL = {
+  rehearsals: () => env('DISCORD_CHANNEL_ID'),
+  lettuces: () => env('DISCORD_LETTUCE_CHANNEL_ID') || env('DISCORD_CHANNEL_ID'),
+  minutes: () => env('DISCORD_MINUTES_CHANNEL_ID') || env('DISCORD_CHANNEL_ID'),
+}
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined
 /** Δουλειά μετά την απάντηση (το Discord θέλει απάντηση σε 3″). */
@@ -151,9 +159,7 @@ async function interaction(i: Interaction) {
     const cardId = isPrivate ? action.cardId : i.message?.id
     if (cardId && (action.kind === 'participation' || action.kind === 'cleaning')) {
       const { embeds, components } = rehearsalMessage(r, ctx)
-      later(() =>
-        editMessage(env('DISCORD_CHANNEL_ID'), env('DISCORD_BOT_TOKEN'), cardId, { embeds, components }),
-      )
+      later(() => editMessage(CHANNEL.rehearsals(), env('DISCORD_BOT_TOKEN'), cardId, { embeds, components }))
     }
     return {
       type: isPrivate ? RESPONSE.update : RESPONSE.message,
@@ -193,10 +199,16 @@ async function upcoming(sb: data.Db, i: Interaction, userId: string) {
 
 // ---------------------------------------------------------------- Ρόκα → Discord (ειδοποιήσεις)
 
-async function send(sb: data.Db, kind: string, ref: string, messages: unknown[]): Promise<boolean> {
+async function send(
+  sb: data.Db,
+  kind: string,
+  ref: string,
+  messages: unknown[],
+  channelId = CHANNEL.rehearsals(),
+): Promise<boolean> {
   if (!(await data.claimPost(sb, kind, ref))) return false
   try {
-    for (const m of messages) await postMessage(env('DISCORD_CHANNEL_ID'), env('DISCORD_BOT_TOKEN'), m)
+    for (const m of messages) await postMessage(channelId, env('DISCORD_BOT_TOKEN'), m)
     return true
   } catch (e) {
     await data.releasePost(sb, kind, ref)
@@ -223,14 +235,19 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
     ])
   }
 
-  // Το πρωί της πρόβας.
+  // Το πρωί της πρόβας: η κάρτα της πρόβας και, αν υπάρχουν, τα πρακτικά της προηγούμενης.
   if (kind === 'today') {
     const { rehearsals, orange } = await data.week(sb, today)
     const r = active(rehearsals).find((x) => x.date === today)
     if (!r) return false
     const missing = missingText(r)
     const intro = `🎭 **Απόψε πρόβα!**${missing ? ` Λείπουν ακόμα ${missing}.` : ''}`
-    return send(sb, kind, r.id, [rehearsalMessage(r, await context(sb, orange), intro)])
+    const card = await send(sb, kind, r.id, [rehearsalMessage(r, await context(sb, orange), intro)])
+    const prev = await data.previousRehearsal(sb, today)
+    const minutes =
+      !!prev?.pages &&
+      (await send(sb, 'minutes-read', r.id, [minutesMessage(prev, SITE_URL())], CHANNEL.minutes()))
+    return card || minutes
   }
 
   // Λίγο πριν την πρόβα έπεσαν τα ηθοποιά κάτω από το όριο. Κάθε φορά που συμβαίνει, όχι μία φορά.
@@ -240,7 +257,7 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
     const text = r && dropText(r)
     if (!r || !text) return false
     await postMessage(
-      env('DISCORD_CHANNEL_ID'),
+      CHANNEL.rehearsals(),
       env('DISCORD_BOT_TOKEN'),
       rehearsalMessage(r, await context(sb, orange), text),
     )
@@ -250,7 +267,7 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
   if (kind === 'lettuce' && ref) {
     const l = await data.lettuce(sb, ref)
     if (!l || l.archived) return false
-    return send(sb, 'lettuce', ref, [lettuceMessage(l, SITE_URL())])
+    return send(sb, 'lettuce', ref, [lettuceMessage(l, SITE_URL())], CHANNEL.lettuces())
   }
 
   return false

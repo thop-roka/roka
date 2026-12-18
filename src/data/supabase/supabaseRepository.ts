@@ -55,6 +55,7 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         phone: m.phone,
         isCoordinator: m.is_coordinator,
         canCancelRehearsals: m.is_coordinator || m.can_cancel_rehearsals,
+        canArchiveLettuces: m.is_coordinator || m.can_archive_lettuces,
         active: m.active,
       }))
     },
@@ -115,6 +116,7 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         .from('lettuce')
         .select('*, lettuce_done(member_id)')
         .eq('archived', false)
+        .gte('deadline', toIso(new Date()))
         .order('deadline')
       fail(error)
       return (data ?? []).map((l) => ({
@@ -123,6 +125,7 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
         url: l.url,
         deadline: l.deadline,
         createdBy: l.created_by,
+        forEveryone: l.for_everyone,
         doneBy: l.lettuce_done.map((d) => d.member_id),
       }))
     },
@@ -275,10 +278,14 @@ export function createSupabaseRepository({ url, anonKey, groupEmail }: SupabaseO
       fail(error)
     },
 
-    async addLettuce({ name, url, deadline, memberId }) {
-      const { error } = await sb
-        .from('lettuce')
-        .insert({ name: name.trim(), url: url.trim(), deadline, created_by: memberId })
+    async addLettuce({ name, url, deadline, forEveryone, memberId }) {
+      const { error } = await sb.from('lettuce').insert({
+        name: name.trim(),
+        url: url.trim(),
+        deadline,
+        for_everyone: forEveryone,
+        created_by: memberId,
+      })
       fail(error)
     },
 

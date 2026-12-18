@@ -38,6 +38,7 @@ export function demoSeed(today: Date): MemoryState {
     phone: i % 2 === 0 ? `+3069000000${String(i + 1).padStart(2, '0')}` : null,
     isCoordinator: name === 'Ζωή',
     canCancelRehearsals: name === 'Ζωή',
+    canArchiveLettuces: name === 'Ζωή',
     active: true,
   }))
   const id = (name: string) => s.members.find((m) => m.name === name)!.id
@@ -122,6 +123,7 @@ export function demoSeed(today: Date): MemoryState {
       url: 'https://example.org/forma',
       deadline: toIso(addDays(today, 5)),
       createdBy: id('Ζωή'),
+      forEveryone: true,
     },
     {
       id: 'l-2',
@@ -129,6 +131,7 @@ export function demoSeed(today: Date): MemoryState {
       url: 'https://example.org/psifoforia',
       deadline: toIso(addDays(today, 15)),
       createdBy: id('Ζωή'),
+      forEveryone: false,
     },
   ]
   s.lettuceDone = NAMES.slice(0, 9).map((name) => ({ lettuceId: 'l-1', memberId: id(name) }))

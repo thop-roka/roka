@@ -1,7 +1,8 @@
-/** Φόρμα για νέο μαρούλι: όνομα, link, προθεσμία. Ο έλεγχος γίνεται με zod. */
+/** Φόρμα για νέο μαρούλι: όνομα, link, προθεσμία, αν αφορά όλα τα άτομα. Ο έλεγχος γίνεται με zod. */
 import { addDays } from 'date-fns'
 import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
+import { config } from '../../config'
 import { useAddLettuce } from '../../data/hooks'
 import { toIso } from '../../domain/week'
 import { GhostButton, PrimaryButton } from '../../ui/components'
@@ -22,6 +23,7 @@ type Field = keyof z.infer<typeof lettuceSchema>
 export function AddLettuceForm({ meId, onDone }: { meId: string; onDone: () => void }) {
   const today = useToday()
   const [values, setValues] = useState({ name: '', url: '', deadline: toIso(addDays(today, 7)) })
+  const [forEveryone, setForEveryone] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const add = useAddLettuce()
   const toast = useToast()
@@ -37,7 +39,7 @@ export function AddLettuceForm({ meId, onDone }: { meId: string; onDone: () => v
     }
     setErrors({})
     add.mutate(
-      { ...parsed.data, memberId: meId },
+      { ...parsed.data, forEveryone, memberId: meId },
       { onSuccess: onDone, onError: (err) => toast(errorMessage(err)) },
     )
   }
@@ -73,6 +75,20 @@ export function AddLettuceForm({ meId, onDone }: { meId: string; onDone: () => v
       {field('name', 'Τι είναι', { placeholder: 'π.χ. Ψηφοφορία για το φεστιβάλ', autoComplete: 'off' })}
       {field('url', 'Link', { type: 'url', inputMode: 'url', placeholder: 'https://…', autoComplete: 'off' })}
       {field('deadline', 'Προθεσμία', { type: 'date', min: toIso(today) })}
+      <label className="flex min-h-11 items-start gap-2.5 text-[15px] font-semibold">
+        <input
+          type="checkbox"
+          checked={forEveryone}
+          onChange={(e) => setForEveryone(e.target.checked)}
+          className="mt-0.5 h-5.5 w-5.5 flex-none accent-leaf"
+        />
+        <span>
+          Αφορά όλα τα άτομα
+          <span className="block text-[13px] font-normal text-ink-2">
+            Ο {config.lettuceOwner} θα ρωτά «Το συμπλήρωσες;» όποιο άτομο δεν το έχει συμπληρώσει.
+          </span>
+        </span>
+      </label>
       <div className="flex gap-2">
         <PrimaryButton type="submit" disabled={add.isPending} className="flex-1">
           Προσθήκη

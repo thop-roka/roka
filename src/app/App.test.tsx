@@ -4,7 +4,7 @@
  * Στο demo: Τρίτη 9 ηθοποιά (λείπει 1), Πέμπτη 11 με 2 πορτοκαλί και γεμάτη εμψύχωση.
  */
 import { QueryClient } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRepository } from '../data/memory/memoryRepository'
 import { setStoredMember } from '../features/auth/session'
@@ -168,8 +168,9 @@ describe('μήνας', () => {
 })
 
 describe('μαρούλια', () => {
+  // Το m-12 δεν έχει συμπληρώσει το μαρούλι που αφορά όλα τα άτομα.
   it('ρωτά στην είσοδο και προσθέτει νέο μαρούλι με έλεγχο του link', async () => {
-    const { user } = setup()
+    const { user } = setup({ member: 'm-12' })
     expect(await screen.findByText('Συμπλήρωσες τα μαρούλια;')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Δες τα' }))
@@ -189,6 +190,38 @@ describe('μαρούλια', () => {
       'https://example.org/festival',
     )
   })
+
+  it('ρωτά «Το συμπλήρωσα» μόνο όσα αφορούν όλα τα άτομα και κρύβει όσα έληξαν', async () => {
+    const { user } = setup({
+      member: 'm-12',
+      prepare: (repo) =>
+        repo.state.lettuces.push({
+          id: 'l-old',
+          name: 'Παλιά φόρμα',
+          url: 'https://example.org/old',
+          deadline: '2027-01-01',
+          createdBy: null,
+          forEveryone: true,
+        }),
+    })
+    // Μόνο το l-1 αφορά όλα τα άτομα (το l-2 όχι, το l-old έληξε).
+    expect(await screen.findByText('Σου λείπει 1.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Δες τα' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Τα μαρούλια του Λευτέρη' })
+    await within(sheet).findByRole('link', { name: /Ψηφοφορία για το νέο έργο/ })
+    expect(within(sheet).getAllByRole('checkbox', { name: 'Το συμπλήρωσα' })).toHaveLength(1)
+    expect(within(sheet).queryByRole('link', { name: /Παλιά φόρμα/ })).not.toBeInTheDocument()
+    // Αρχειοθέτηση μόνο για όσα άτομα επιτρέπεται.
+    expect(within(sheet).queryByRole('button', { name: 'Αρχειοθέτηση' })).not.toBeInTheDocument()
+  })
+
+  it('η Ζωή μπορεί να αρχειοθετήσει', async () => {
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: /^Μαρούλια/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Τα μαρούλια του Λευτέρη' })
+    await within(sheet).findByRole('link', { name: /Ψηφοφορία για το νέο έργο/ })
+    expect(within(sheet).getAllByRole('button', { name: 'Αρχειοθέτηση' })).toHaveLength(2)
+  })
 })
 
 describe('πρόβες που πέρασαν', () => {
@@ -204,6 +237,12 @@ describe('πρόβες που πέρασαν', () => {
 vi.mock('browser-image-compression', () => ({ default: async (file: File) => file }))
 
 describe('πρακτικά', () => {
+  it('ανοίγει τα πρακτικά από link του Discord', async () => {
+    setup({ prepare: () => void (window.location.hash = '#/?m=r-2027-01-05') })
+    expect(await screen.findByRole('dialog', { name: 'Τα πρακτικά του Δημήτρη' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.hash).not.toContain('m='))
+  })
+
   it('ανεβάζει όλες τις σελίδες μαζί, με τη σειρά, στην τελευταία πρόβα', async () => {
     // Το Vitest δεν διαβάζει Blob του jsdom: το προσωρινό link της φωτογραφίας είναι σταθερό.
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test')

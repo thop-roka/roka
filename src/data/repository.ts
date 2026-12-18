@@ -30,6 +30,7 @@ export interface Repository {
   listRehearsals(from: IsoDate, to: IsoDate): Promise<RehearsalBundle[]>
   listOneDayWeeks(from: IsoDate, to: IsoDate): Promise<OneDayWeek[]>
   listTags(): Promise<Tag[]>
+  /** Τα μαρούλια που δεν έχουν αρχειοθετηθεί και δεν έχει περάσει η προθεσμία τους. */
   listLettuces(): Promise<Lettuce[]>
   /** Όλες οι πρόβες που έχουν πρακτικά, η πιο πρόσφατη πρώτη. */
   listMinutes(): Promise<MinutesEntry[]>
@@ -60,7 +61,13 @@ export interface Repository {
   removeRehearsalTag(input: { rehearsalId: string; tagId: string }): Promise<void>
 
   // ---- μαρούλια
-  addLettuce(input: { name: string; url: string; deadline: IsoDate; memberId: string }): Promise<void>
+  addLettuce(input: {
+    name: string
+    url: string
+    deadline: IsoDate
+    forEveryone: boolean
+    memberId: string
+  }): Promise<void>
   setLettuceDone(input: { lettuceId: string; memberId: string; done: boolean }): Promise<void>
   archiveLettuce(lettuceId: string): Promise<void>
 

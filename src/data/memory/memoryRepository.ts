@@ -99,6 +99,7 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
     async listLettuces() {
       guard()
       return state.lettuces
+        .filter((l) => l.deadline >= toIso(today))
         .sort((a, b) => a.deadline.localeCompare(b.deadline))
         .map((l) => ({
           ...l,
@@ -281,13 +282,14 @@ export function createMemoryRepository(options: MemoryOptions = {}): Repository 
       notify()
     },
 
-    async addLettuce({ name, url, deadline, memberId }) {
+    async addLettuce({ name, url, deadline, forEveryone, memberId }) {
       guard()
       state.lettuces.push({
         id: newId('l'),
         name: name.trim(),
         url: url.trim(),
         deadline,
+        forEveryone,
         createdBy: memberId,
       })
       notify()
