@@ -81,19 +81,59 @@ export async function lettuce(sb: Db, id: string) {
   ) as { name: string; url: string; deadline: string; archived: boolean; for_everyone: boolean } | null
 }
 
-/**
- * Η τελευταία πρόβα που έγινε πριν από μια μέρα (`on`: ακριβώς εκείνη τη μέρα),
- * και πόσες σελίδες πρακτικά έχει.
- */
-export async function previousRehearsal(sb: Db, before: string, { on }: { on?: string } = {}) {
-  let query = sb.from('rehearsal').select('id, date, minutes_photo(count)').eq('cancelled', false)
-  query = on ? query.eq('date', on) : query.lt('date', before)
-  const row = check(await query.order('date', { ascending: false }).limit(1).maybeSingle()) as {
-    id: string
-    date: string
-    minutes_photo: { count: number }[]
-  } | null
+/** Η τελευταία πρόβα που έγινε πριν από μια μέρα, και πόσες σελίδες πρακτικά έχει. */
+export async function previousRehearsal(sb: Db, before: string) {
+  const row = check(
+    await sb
+      .from('rehearsal')
+      .select('id, date, minutes_photo(count)')
+      .lt('date', before)
+      .eq('cancelled', false)
+      .order('date', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ) as { id: string; date: string; minutes_photo: { count: number }[] } | null
   return row && { id: row.id, date: row.date, pages: row.minutes_photo[0]?.count ?? 0 }
+}
+
+/** Μία σελίδα πρακτικών και η ημερομηνία της πρόβας της. */
+export async function minutesPhoto(sb: Db, id: string) {
+  const row = check(
+    await sb.from('minutes_photo').select('rehearsal_id, rehearsal(date)').eq('id', id).maybeSingle(),
+  ) as { rehearsal_id: string; rehearsal: { date: string } | null } | null
+  return row?.rehearsal ? { rehearsalId: row.rehearsal_id, date: row.rehearsal.date } : null
+}
+
+/** Οι σελίδες πρακτικών μιας πρόβας που δεν έχουν σταλεί ακόμα στο Discord, με τη σειρά που ανέβηκαν. */
+export async function unpostedMinutes(sb: Db, rehearsalId: string) {
+  const photos = check(
+    await sb
+      .from('minutes_photo')
+      .select('id, path, created_at')
+      .eq('rehearsal_id', rehearsalId)
+      .order('created_at'),
+  ) as { id: string; path: string; created_at: string }[]
+  if (!photos.length) return []
+  const posted = check(
+    await sb
+      .from('discord_post')
+      .select('ref')
+      .eq('kind', 'minutes-photo')
+      .in(
+        'ref',
+        photos.map((p) => p.id),
+      ),
+  ) as { ref: string }[]
+  const done = new Set(posted.map((p) => p.ref))
+  return photos
+    .filter((p) => !done.has(p.id))
+    .map((p) => ({ id: p.id, path: p.path, createdAt: p.created_at }))
+}
+
+/** Το αρχείο μιας σελίδας από το Storage. */
+export async function minutesFile(sb: Db, path: string) {
+  const blob = check(await sb.storage.from('minutes').download(path)) as Blob
+  return { name: path.split('/').pop() ?? 'praktika.jpg', blob }
 }
 
 export async function memberByDiscord(sb: Db, discordUserId: string) {

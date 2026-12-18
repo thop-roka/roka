@@ -45,6 +45,27 @@ export async function postMessage(channelId: string, token: string, message: unk
   if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`)
 }
 
+/** Μήνυμα με αρχεία (π.χ. οι φωτογραφίες των πρακτικών, ως 10 σε κάθε μήνυμα). */
+export async function postFiles(
+  channelId: string,
+  token: string,
+  message: Record<string, unknown>,
+  files: { name: string; blob: Blob }[],
+) {
+  const form = new FormData()
+  form.append(
+    'payload_json',
+    JSON.stringify({ ...message, attachments: files.map((f, id) => ({ id, filename: f.name })) }),
+  )
+  files.forEach((f, i) => form.append(`files[${i}]`, f.blob, f.name))
+  const res = await fetch(`${API}/channels/${channelId}/messages`, {
+    method: 'POST',
+    headers: { authorization: `Bot ${token}` },
+    body: form,
+  })
+  if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`)
+}
+
 /** Αλλάζει ένα μήνυμα του bot (η κάρτα της πρόβας μετά από δήλωση). Ό,τι δεν δίνεται μένει όπως ήταν. */
 export async function editMessage(channelId: string, token: string, messageId: string, message: unknown) {
   const res = await fetch(`${API}/channels/${channelId}/messages/${messageId}`, {

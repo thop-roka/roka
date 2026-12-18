@@ -265,24 +265,19 @@ export function minutesUrl(siteUrl: string, rehearsalId: string): string {
   return `${siteUrl.replace(/\/?$/, '/')}#/?m=${rehearsalId}`
 }
 
-/**
- * Τα πρακτικά μιας πρόβας: την επόμενη μέρα («ανέβηκαν») και το πρωί της επόμενης πρόβας («διάβασέ τα»).
- */
-export function minutesMessage(
-  prev: { id: string; date: string; pages: number },
-  siteUrl: string,
-  when: 'dayAfter' | 'nextRehearsal' = 'nextRehearsal',
-) {
+/** Το πρωί της πρόβας: «διάβασε τα πρακτικά της προηγούμενης». */
+export function minutesMessage(prev: { id: string; date: string; pages: number }, siteUrl: string) {
   const pages = prev.pages === 1 ? '1 σελίδα' : `${prev.pages} σελίδες`
-  const text =
-    when === 'dayAfter'
-      ? `📖 **Ανέβηκαν τα πρακτικά της χθεσινής πρόβας** (${dayLabel(prev.date)}, ${pages}). Αν έλειπες, διάβασέ τα.`
-      : `📖 **Απόψε πρόβα! Διάβασε πρώτα τα πρακτικά της προηγούμενης** (${dayLabel(prev.date)}, ${pages}).`
   return {
-    content: text,
+    content: `📖 **Απόψε πρόβα! Διάβασε πρώτα τα πρακτικά της προηγούμενης** (${dayLabel(prev.date)}, ${pages}).`,
     components: [row(linkButton('Τα πρακτικά', minutesUrl(siteUrl, prev.id)))],
     allowed_mentions: { parse: [] },
   }
+}
+
+/** Οι φωτογραφίες των πρακτικών στο κανάλι: μόνο η ημερομηνία της πρόβας. */
+export function minutesPhotosMessage(date: string) {
+  return { content: `📖 **Πρακτικά · ${dayLabel(date)}**`, allowed_mentions: { parse: [] } }
 }
 
 /** Η λίστα ονομάτων για το «/είμαι» (Discord: ως 25 επιλογές). */

@@ -5,6 +5,7 @@ import {
   dropText,
   lettuceMessage,
   minutesMessage,
+  minutesPhotosMessage,
   missingText,
   orangeMembers,
   parseAction,
@@ -181,9 +182,7 @@ describe('Discord: μαρούλια και πρακτικά', () => {
   it('στέλνει link που ανοίγει τα πρακτικά της προηγούμενης πρόβας', () => {
     const m = minutesMessage({ id: R, date: '2026-12-17', pages: 3 }, site)
     expect(m.content).toContain('Πέμπτη 17/12, 3 σελίδες')
-    expect(minutesMessage({ id: R, date: '2026-12-17', pages: 1 }, site, 'dayAfter').content).toBe(
-      '📖 **Ανέβηκαν τα πρακτικά της χθεσινής πρόβας** (Πέμπτη 17/12, 1 σελίδα). Αν έλειπες, διάβασέ τα.',
-    )
+    expect(minutesPhotosMessage('2026-12-17').content).toBe('📖 **Πρακτικά · Πέμπτη 17/12**')
     expect(m.components[0]).toEqual({
       type: 1,
       components: [{ type: 2, style: 5, label: 'Τα πρακτικά', url: `${site}#/?m=${R}` }],

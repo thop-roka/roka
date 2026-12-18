@@ -15,6 +15,7 @@ import {
   EPHEMERAL,
   followUp,
   json,
+  postFiles,
   postMessage,
   RESPONSE,
   sameSecret,
@@ -26,6 +27,7 @@ import {
   dropText,
   lettuceMessage,
   minutesMessage,
+  minutesPhotosMessage,
   missingText,
   parseAction,
   personalMessage,
@@ -216,6 +218,47 @@ async function send(
   }
 }
 
+/** Περιμένει ως `ms`. */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Οι φωτογραφίες των πρακτικών μιας πρόβας, σε ένα μήνυμα με την ημερομηνία της.
+ * Οι σελίδες ανεβαίνουν μία μία: περιμένουμε να περάσουν 15″ χωρίς νέα σελίδα και μετά στέλνουμε
+ * όσες δεν έχουν σταλεί. Κάθε σελίδα ανεβασμένη καλεί τη function, αλλά στέλνει μόνο μία κλήση.
+ */
+async function minutesPhotos(photoId: string) {
+  const sb = data.db()
+  const first = await data.minutesPhoto(sb, photoId)
+  if (!first) return
+  const deadline = Date.now() + 100_000
+  let pending = await data.unpostedMinutes(sb, first.rehearsalId)
+  while (Date.now() < deadline) {
+    const newest = Math.max(0, ...pending.map((p) => Date.parse(p.createdAt)))
+    if (Date.now() - newest >= 15_000) break
+    await sleep(5_000)
+    pending = await data.unpostedMinutes(sb, first.rehearsalId)
+  }
+  if (!pending.length) return
+  // Όποια κλήση πάρει πρώτη αυτή την ομάδα σελίδων, στέλνει. Οι άλλες σταματούν εδώ.
+  if (!(await data.claimPost(sb, 'minutes-batch', pending.at(-1)!.id))) return
+  const mine: typeof pending = []
+  for (const p of pending) if (await data.claimPost(sb, 'minutes-photo', p.id)) mine.push(p)
+  if (!mine.length) return
+  try {
+    const files = await Promise.all(mine.map((p) => data.minutesFile(sb, p.path)))
+    for (let i = 0; i < files.length; i += 10)
+      await postFiles(
+        CHANNEL.minutes(),
+        env('DISCORD_BOT_TOKEN'),
+        minutesPhotosMessage(first.date),
+        files.slice(i, i + 10),
+      )
+  } catch (e) {
+    for (const p of mine) await data.releasePost(sb, 'minutes-photo', p.id)
+    throw e
+  }
+}
+
 const active = (rs: RehearsalView[]) => rs.filter((r) => !r.cancelled)
 
 async function notify(kind: string, ref: string | null): Promise<boolean> {
@@ -250,11 +293,10 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
     return card || minutes
   }
 
-  // Η επόμενη μέρα της πρόβας (10:00 και 20:00): τα πρακτικά της, μόλις έχουν ανέβει. Μία φορά.
-  if (kind === 'minutes-after') {
-    const prev = await data.previousRehearsal(sb, today, { on: addDays(today, -1) })
-    if (!prev?.pages) return false
-    return send(sb, kind, prev.id, [minutesMessage(prev, SITE_URL(), 'dayAfter')], CHANNEL.minutes())
+  // Ανέβηκε σελίδα πρακτικών: οι φωτογραφίες στο κανάλι των πρακτικών (στο παρασκήνιο, δες minutesPhotos).
+  if (kind === 'minutes-photo' && ref) {
+    later(() => minutesPhotos(ref))
+    return true
   }
 
   // Λίγο πριν την πρόβα έπεσαν τα ηθοποιά κάτω από το όριο. Κάθε φορά που συμβαίνει, όχι μία φορά.
