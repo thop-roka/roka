@@ -305,6 +305,18 @@ describe('ο Δημήτρης ρωτά για τα πρακτικά', () => {
     expect(screen.queryByRole('status', { name: 'Πρακτικά' })).not.toBeInTheDocument()
   })
 
+  it('ρωτά από την επόμενη μέρα της πρόβας', async () => {
+    // Παρασκευή 8/1: η Ζωή έλειπε την Πέμπτη 7/1 και τα πρακτικά ανέβηκαν το βράδυ.
+    setup({ today: new Date(2027, 0, 8, 12), prepare: withMinutes })
+    expect(await screen.findByRole('status', { name: 'Πρακτικά' })).toBeInTheDocument()
+  })
+
+  it('δεν ρωτά την ίδια μέρα της πρόβας για τα πρακτικά της', async () => {
+    setup({ today: new Date(2027, 0, 7, 23), prepare: withMinutes })
+    expect(await screen.findByRole('tab', { name: /Πέμπτη 7\/1/ })).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: 'Πρακτικά' })).not.toBeInTheDocument()
+  })
+
   it('δεν ρωτά όποιον ήταν στην πρόβα', async () => {
     setup({ member: 'm-5', prepare: withMinutes })
     expect(await screen.findByText('Ηθοποιά — 9')).toBeInTheDocument()

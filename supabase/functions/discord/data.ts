@@ -81,18 +81,18 @@ export async function lettuce(sb: Db, id: string) {
   ) as { name: string; url: string; deadline: string; archived: boolean; for_everyone: boolean } | null
 }
 
-/** Η τελευταία πρόβα που έγινε πριν από μια μέρα, και πόσες σελίδες πρακτικά έχει. */
-export async function previousRehearsal(sb: Db, before: string) {
-  const row = check(
-    await sb
-      .from('rehearsal')
-      .select('id, date, minutes_photo(count)')
-      .lt('date', before)
-      .eq('cancelled', false)
-      .order('date', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ) as { id: string; date: string; minutes_photo: { count: number }[] } | null
+/**
+ * Η τελευταία πρόβα που έγινε πριν από μια μέρα (`on`: ακριβώς εκείνη τη μέρα),
+ * και πόσες σελίδες πρακτικά έχει.
+ */
+export async function previousRehearsal(sb: Db, before: string, { on }: { on?: string } = {}) {
+  let query = sb.from('rehearsal').select('id, date, minutes_photo(count)').eq('cancelled', false)
+  query = on ? query.eq('date', on) : query.lt('date', before)
+  const row = check(await query.order('date', { ascending: false }).limit(1).maybeSingle()) as {
+    id: string
+    date: string
+    minutes_photo: { count: number }[]
+  } | null
   return row && { id: row.id, date: row.date, pages: row.minutes_photo[0]?.count ?? 0 }
 }
 

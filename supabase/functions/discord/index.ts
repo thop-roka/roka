@@ -250,6 +250,13 @@ async function notify(kind: string, ref: string | null): Promise<boolean> {
     return card || minutes
   }
 
+  // Η επόμενη μέρα της πρόβας (10:00 και 20:00): τα πρακτικά της, μόλις έχουν ανέβει. Μία φορά.
+  if (kind === 'minutes-after') {
+    const prev = await data.previousRehearsal(sb, today, { on: addDays(today, -1) })
+    if (!prev?.pages) return false
+    return send(sb, kind, prev.id, [minutesMessage(prev, SITE_URL(), 'dayAfter')], CHANNEL.minutes())
+  }
+
   // Λίγο πριν την πρόβα έπεσαν τα ηθοποιά κάτω από το όριο. Κάθε φορά που συμβαίνει, όχι μία φορά.
   if (kind === 'drop' && ref) {
     const { rehearsals, orange } = await data.week(sb, today)

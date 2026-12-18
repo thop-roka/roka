@@ -265,11 +265,21 @@ export function minutesUrl(siteUrl: string, rehearsalId: string): string {
   return `${siteUrl.replace(/\/?$/, '/')}#/?m=${rehearsalId}`
 }
 
-/** Το πρωί της πρόβας: «διάβασε τα πρακτικά της προηγούμενης». */
-export function minutesMessage(prev: { id: string; date: string; pages: number }, siteUrl: string) {
+/**
+ * Τα πρακτικά μιας πρόβας: την επόμενη μέρα («ανέβηκαν») και το πρωί της επόμενης πρόβας («διάβασέ τα»).
+ */
+export function minutesMessage(
+  prev: { id: string; date: string; pages: number },
+  siteUrl: string,
+  when: 'dayAfter' | 'nextRehearsal' = 'nextRehearsal',
+) {
   const pages = prev.pages === 1 ? '1 σελίδα' : `${prev.pages} σελίδες`
+  const text =
+    when === 'dayAfter'
+      ? `📖 **Ανέβηκαν τα πρακτικά της χθεσινής πρόβας** (${dayLabel(prev.date)}, ${pages}). Αν έλειπες, διάβασέ τα.`
+      : `📖 **Απόψε πρόβα! Διάβασε πρώτα τα πρακτικά της προηγούμενης** (${dayLabel(prev.date)}, ${pages}).`
   return {
-    content: `📖 **Απόψε πρόβα! Διάβασε πρώτα τα πρακτικά της προηγούμενης** (${dayLabel(prev.date)}, ${pages}).`,
+    content: text,
     components: [row(linkButton('Τα πρακτικά', minutesUrl(siteUrl, prev.id)))],
     allowed_mentions: { parse: [] },
   }
